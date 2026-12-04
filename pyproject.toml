@@ -23,6 +23,7 @@ audio = ["sounddevice>=0.4.6", "numpy>=1.26", "soundfile>=0.12"]
 asr = ["faster-whisper>=1.0"]
 ollama = ["httpx>=0.27"]
 tts = ["pyttsx3>=2.90"]
+tts-piper = ["piper-tts>=1.3", "numpy>=1.26", "sounddevice>=0.4.6"]
 ui = ["rich>=13"]
 # transformers 5.x Seq2SeqTrainer API'sini değiştirdi; train_whisper.py v4 API'siyle
 # yazıldı (processing_class, eval_strategy). Tavan kaldırılmadan önce betik uyarlanmalı.

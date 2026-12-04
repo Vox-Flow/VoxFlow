@@ -93,3 +93,17 @@ Bu makinede yeniden ölçülmesi gerekenler:
 
 **Taşınmayan iş:** ses kaydı toplama güçlü makine gerektirmez; mikrofonu olan herhangi
 bir bilgisayarda `voxflow record` ile yapılabilir.
+
+## Piper TTS (isteğe bağlı, daha doğal Türkçe ses)
+```bash
+uv sync --extra audio --extra asr --extra tts-piper
+mkdir -p ~/.local/share/voxflow/models/piper && cd $_
+B=https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/dfki/medium
+curl -LO $B/tr_TR-dfki-medium.onnx; curl -LO $B/tr_TR-dfki-medium.onnx.json; curl -LO $B/MODEL_CARD
+```
+`config/app.json`:
+```json
+{ "tts": {"provider": "piper", "model_path": "~/.local/share/voxflow/models/piper/tr_TR-dfki-medium.onnx"} }
+```
+Model ve ses verisi lisansı CC BY-NC-SA 4.0 (ticari değil); model dosyası commit edilmez (ADR-013).
+

@@ -137,3 +137,21 @@ Her karar: bağlam, alternatifler, karar, etkiler, geri dönüş planı. Tarihle
   tutulmuş sayılmaz). Yeni niyetin örnekleri ayrı: `nlu_search_dev_v1.jsonl` (kural yazılırken
   kullanıldı) ve `nlu_search_test_v1.jsonl` (kural yazılırken görülmedi, ama aynı kişi yazdı).
   Orijinal 36'da sonuç değişmedi (0,722); rapor: `experiments/reports/2026-12-04_nlu_holdout_v2_search.md`.
+
+## ADR-013 — Sesli yanıt: pyttsx3/espeak varsayılan, Piper isteğe bağlı (2026-12-04)
+- **Bağlam:** espeak Türkçesi anlaşılır ama robotik. Daha doğal yerel TTS istendi. Whisper
+  ses→metin modelidir; yanıt üretimi için kullanılamaz.
+- **Alternatifler:** (a) espeak ile kalmak, (b) Piper (ONNX, yerel, CPU), (c) bulut TTS (D
+  maddesiyle çelişir, elenir).
+- **Karar:** (a) varsayılan kalır: bağımlılıksız ve her OS'te var. (b) `tts.provider=piper`
+  ile isteğe bağlı; kod model indirmez, `tts.model_path` kullanıcı tarafından gösterilir.
+  Model: `tr_TR-dfki-medium` (rhasspy/piper-voices, 63 MB, 22,05 kHz, tek konuşmacı).
+  Ekip onayı 2026-12-04 (Melike).
+- **Lisans (model kartından okundu):** Piper kodu MIT; ses modeli DFKI veri kümesinden
+  eğitilmiş, veri lisansı **CC BY-NC-SA 4.0** → ticari kullanım yok. Dönem projesi için
+  uygundur; ADR-009'daki tabloya "serbest değil" olarak eklenir. Model depoya konmaz.
+- **Ölçüm (Linux, CPU, 2026-12-04, Melike):** sentez gecikmesi "Merhaba, ben VoxFlow."
+  için 0,05 s; 70 karakterlik arama yanıtı için 0,16 s (çalma süresi hariç). Ses espeak'ten
+  belirgin daha doğal (öznel, tek dinleyici). Windows/macOS'ta denenmedi.
+- **Geri dönüş:** paket/model yoksa uyarı + sessiz fallback; demo espeak ile de çalışır.
+

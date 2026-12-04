@@ -37,7 +37,8 @@ class NluConfig(BaseModel):
 
 class TtsConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    provider: Literal["console", "pyttsx3"] = "console"
+    provider: Literal["console", "pyttsx3", "piper"] = "console"
+    model_path: str | None = None  # piper: *.onnx dosyası (yanında *.onnx.json olmalı)
 
 
 class AudioConfig(BaseModel):
