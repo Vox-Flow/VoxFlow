@@ -8,7 +8,7 @@ dosyalarından sayılmıştır; elle yazılmamıştır. Kaynak değişirse bu do
 
 ## Tablo 1 — Karar kayıtları özeti (Bölüm 4)
 
-Kaynak: `docs/decisions.md` (12 ADR). "Durum" sütunu ADR'lerin birbirini geçersiz
+Kaynak: `docs/decisions.md` (13 ADR). "Durum" sütunu ADR'lerin birbirini geçersiz
 kılma ilişkisini gösterir; rapor okuyucusu hangi kararın yürürlükte olduğunu bu
 sütundan görür.
 
@@ -25,6 +25,7 @@ sütundan görür.
 | 009 | **Qwen eğitilmez**, hibrit kullanılır | Qwen'i de uyarlamak; yalnız kural; yalnız LLM | Kural anında ve belirleyici; LLM yalnız serbest söyleyişte değer katar; Ollama yoksa sistem çalışır | yürürlükte |
 | 010 | Uyarlama verisi: birincil **Common Voice TR** | FLEURS; Speech-MASSIVE; yalnız kendi kayıtlarımız | CC0 lisans, Türkçe hacim | **geçersiz** (ADR-011) |
 | 011 | Uyarlama verisi **FLEURS Türkçe**'ye geçti | Common Voice'u Mozilla platformundan elle indirmek; beklemek | Common Voice Ekim 2025'te HF'ten kaldırıldı, hesap ve manuel onay gerektiriyor; FLEURS doğrudan indirilebiliyor | yürürlükte |
+| 013 | Sesli yanıt: espeak varsayılan, **Piper isteğe bağlı** | Yalnız espeak; bulut TTS | espeak her OS'te var ama robotik; Piper yerel ve daha doğal. Bulut TTS güvenlik sınırıyla çelişiyor. Model **indirilmez**, kullanıcı gösterir; ses modeli CC BY-NC-SA 4.0 (ticari değil) | yürürlükte |
 | 012 | `search_site` niyeti: **sonuç sayfası** açılır | İlk videoyu/sayfayı doğrudan açmak (yt-dlp / Data API); hiç eklememek | İlk sonucu seçmek üçüncü taraf API/kazıma gerektirir — yeni saldırı yüzeyi ve bulut bağımlılığı | yürürlükte |
 
 **Dosyadaki sıra bozuktur** (ADR-010, ADR-009'dan önce yazılmış). Rapora bu tablo
