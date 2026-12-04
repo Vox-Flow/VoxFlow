@@ -57,9 +57,16 @@ for ad in ("train.tar.gz", "dev.tar.gz", "test.tar.gz"):
 
 # ------------------------------------------------- 2. Manifestler (ADR-011)
 # prepare_fleurs.py float32 WAV'ı PCM-16'ya çevirir, protokol şemasında manifest yazar.
+# Süre sınırı YALNIZCA eğitim bölmesine uygulanır. İlk koşuda hepsine
+# uygulanmıştı ve test kümesi 743 -> 579 örneğe düştü; o zaman sonuç Helin'in
+# ve yerel koşunun sayılarıyla karşılaştırılamaz hâle geliyor.
 kos(
     f"python experiments/asr/prepare_fleurs.py --dataset-dir {HAM} "
-    f"--audio-root {SES} --splits train dev test --max-hours 2"
+    f"--audio-root {SES} --splits train --max-hours 2"
+)
+kos(
+    f"python experiments/asr/prepare_fleurs.py --dataset-dir {HAM} "
+    f"--audio-root {SES} --splits dev test"
 )
 kos(
     "python experiments/asr/validate_manifest.py "

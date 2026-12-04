@@ -124,3 +124,14 @@ def test_unknown_speaker_warns_instead_of_failing(tmp_path: Path) -> None:
     rep = validate([_write(tmp_path, rows)])
     assert rep.ok, rep.errors
     assert any("DOĞRULANAMADI" in w for w in rep.warnings)
+
+
+def test_config_label_handles_path_outside_repo() -> None:
+    """Depo dışı config yolu eğitim BİTTİKTEN sonra çökmeye yol açıyordu (Kaggle)."""
+    from train_whisper import ROOT, config_label
+
+    ici = ROOT / "experiments" / "asr" / "configs" / "whisper_base_ft.yaml"
+    assert config_label(ici) == "experiments/asr/configs/whisper_base_ft.yaml"
+
+    disi = Path("/tmp/baska/yer/config.yaml")
+    assert config_label(disi) == str(disi)
