@@ -121,6 +121,17 @@ def build_recognizer(
 
 
 def build_tts(cfg: AppConfig, warnings: list[str]) -> SpeechSynthesizer:
+    if cfg.tts.provider == "piper":
+        from voice_assistant.adapters.tts.piper_tts import PiperSynthesizer
+
+        if not cfg.tts.model_path:
+            warnings.append("tts.model_path boş; Piper için *.onnx yolu gerekli. Sessiz fallback.")
+            return ConsoleSynthesizer()
+        piper = PiperSynthesizer(Path(cfg.tts.model_path).expanduser())
+        if not piper.is_available():
+            warnings.append("Piper kullanılamıyor (paket veya model yok); sessiz fallback.")
+            return ConsoleSynthesizer()
+        return piper
     if cfg.tts.provider == "pyttsx3":
         from voice_assistant.adapters.tts.pyttsx3_tts import Pyttsx3Synthesizer
 
