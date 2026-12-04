@@ -3,6 +3,43 @@
 Biçim: [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme
 [SemVer](https://semver.org/lang/tr/). Tarihler YYYY-AA-GG.
 
+## [0.9.1-rc] — 2026-12-05
+
+Uyarlamanın koşulduğu ve dönem raporunun tamamlandığı sürüm.
+
+### Eklendi
+- **`search_site` niyeti** (ADR-012): izinli sitede arama. Sorgu `quote_plus` ile
+  kodlanır, 200 karakterle sınırlıdır, taban adres izin listesinden gelir. Kullanıcı
+  metninin adres yapısını bozamadığı düşmanca girdilerle sınandı.
+- **Türkçe TTS sesi seçimi**: pyttsx3 adaptörü dil ayarına uyan sesi seçiyor.
+- **`listen --audio-file`**: sesli zinciri mikrofon olmadan koşturma. Mikrofonsuz
+  makinede, CI'da ve ölçümde aynı yolu tekrarlanabilir biçimde çalıştırır.
+- **FLEURS hazırlama hattı** ve `kaggle_finetune.py` ile uçtan uca uyarlama koşusu.
+- **Dönem raporu** (`docs/final_report_tr.md`): 9 bölüm + kaynakça.
+- `docs/references.md` (7 doğrulanmış künye), `docs/report_tables.md` (4 tablo).
+
+### Düzeltildi
+- **Eğitim etiketlerinden başlangıç belirteci atılmıyordu.** Ayıklama koşulu
+  `bos_token_id` (50257) ile karşılaştırma yapıyordu, belirtecin kimliği ise
+  `decoder_start_token_id` (50258) idi. Başlangıç eğitim yitimi 6,38'den 1,10'a indi.
+- **ASR alan bağlamı modeli İngilizceye itiyordu**; prompt Türkçe örnek cümlelerle
+  değiştirildi ("spor salonu" → "sports alanı" kayması giderildi).
+- **Kural çözümleyici nazik emir kipini tanımıyordu** (`görevi ekleyin` → `unknown`).
+- Giriş aygıtı seçilemiyordu; `voxflow devices` ve `--device` eklendi.
+- Eğitim sonunda config yolu yüzünden çökme; dondurulmuş test kümesinin kırpılması.
+
+### Ölçüldü
+- **Uyarlama sonucu:** taban WER 0,2586 → uyarlanmış 0,3035. Bu ayarla uyarlama
+  başarımı **iyileştirmedi**; kök neden incelemesi ve nedenler raporda.
+- Taban ASR üç bağımsız makinede doğrulandı: 0,2572 / 0,2586 / 0,2619.
+- Uçtan uca (referans metin) yeniden ölçüldü: tutulmuş kümede **0,694**. Eski
+  0,9394 değeri bayat ilan edildi.
+
+### Süreç notu
+Bu sürüme giden PR'ların bir bölümü, ekip incelemesi yedi gün gelmediği için
+depo sahibinin onayıyla **yönetici yetkisiyle** merge edilmiştir. Hepsinin CI'ı
+yeşildi; istisna burada kayıt altına alınmıştır.
+
 ## [Yayımlanmamış]
 
 ## [0.9.0-rc] — 2026-11-27
@@ -40,7 +77,7 @@ uyarlama (fine-tune) sonucudur; ölçülmemiş iddiayla sürüm etiketi atılmaz
   değiştiriyor
 
 ### Bilinen eksikler
-- Whisper uyarlaması henüz koşulmadı (#63)
+- Whisper uyarlaması henüz koşulmadı (#63) — *0.9.1-rc'de koşuldu, sonuç olumsuz*
 - Uçtan uca **sesli** işlem başarı oranı ölçülmedi; FLEURS bu iş için uygun değil
   (haber cümleleri, NLU altın etiketi yok) — kendi komut kayıtlarımız gerekiyor (#41)
 - Konuşmacı-ayrıklık FLEURS'te veriden doğrulanamıyor

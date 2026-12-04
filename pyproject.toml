@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "voxflow"
-version = "0.1.0"
+version = "0.9.1rc0"
 description = "Yerel yapay zekâ destekli Türkçe sesli bilgisayar asistanı (ASR -> NLU -> güvenli eylem)"
 readme = "README.md"
 requires-python = ">=3.11"
