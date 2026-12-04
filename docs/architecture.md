@@ -37,4 +37,4 @@ AudioCapture ─▶ SpeechRecognizer ─▶ IntentInterpreter ─▶ DialogueMan
 - Bağlam dışı `evet` → `unknown`.
 
 ## Platform desteği
-Ortak iş mantığı platformdan bağımsızdır; yalnızca `AllowlistLauncher` komut tablosu ve `default_data_dir` platforma bakar. **Gerçekten test edilen:** Linux (Arch, Python 3.14). Windows/macOS: kod yolu var, test edilmedi (bkz. docs/testing.md).
+Ortak iş mantığı platformdan bağımsızdır; yalnızca `AllowlistLauncher` komut tablosu ve `default_data_dir` platforma bakar. **Gerçekten test edilen:** Linux (Arch, Python 3.14) ve Windows 11 (`record`, `listen`, faster-whisper transkripsiyon — 2026-11-28, Helin). **macOS: hiç denenmedi.** Ayrıntılı tablo ve bulgular: `docs/testing.md`.

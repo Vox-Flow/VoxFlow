@@ -20,11 +20,38 @@
 - NLU: aynı cümlenin birebir/çok yakın varyantları aynı split'te kalır (ezber avantajı yok).
 - Test kümesi dondurulur; baseline ve fine-tuned model **aynı** test kümesinde değerlendirilir.
 
-## Veri kaynağı (ADR-010)
-Uyarlamanın **birincil** kaynağı Mozilla Common Voice Türkçe'dir (CC0); alt küme
-kullanılır ve konuşmacı-ayrık bölünür. Aşağıdaki kendi kayıt protokolümüz **ikincil**
-aşamadır: toplanabilirse alan sözcüklerini (uygulama ve site adları, komut kalıpları)
-öğretmek için eklenir ve sonuç "genel veri + alan verisi" olarak ayrı raporlanır.
+## Veri kaynağı (ADR-011; ADR-010'un yerini aldı)
+Uyarlamanın **birincil** kaynağı **FLEURS Türkçe**'dir (CC-BY-4.0). Önceki karar
+(ADR-010) Mozilla Common Voice Türkçe'ydi; Common Voice Ekim 2025'te Hugging Face'ten
+kaldırılıp Mozilla Data Collective'e taşındığı ve hesapla manuel indirme gerektirdiği
+için erişilemez oldu.
+
+Hazırlanan alt küme (`experiments/asr/prepare_fleurs.py`, 2026-12-04):
+
+| Bölme | Örnek | Süre |
+|---|---|---|
+| train | 617 | 2,00 saat |
+| val | 338 | 1,12 saat |
+| test | 743 | 2,61 saat |
+
+**İki sınırlılık açıkça kaydedilmiştir:**
+1. **Konuşmacı-ayrıklık veriden doğrulanamaz.** FLEURS konuşmacı kimliği yayımlamıyor;
+   manifestte `speaker_id: "unknown"` ve `quality_flags: ["ok", "no_speaker_id"]` yazar.
+   Uydurma kimlik üretilmez. Doğrulayıcı bu durumda sızıntı denetimini atlar ve **uyarı
+   basar** — sessizce geçmez. Common Voice'ta bu denetim gerçekten çalışıyordu; bu bir
+   gerilemedir.
+2. **Doğrulanabilen şey cümle ayrıklığıdır** ve doğrulanmıştır:
+   `train∩test = 0`, `train∩dev = 0`, `dev∩test = 0`. FLEURS aynı cümleyi birden çok
+   konuşmacıya okutur (test: 743 satır, 329 benzersiz cümle), bu yüzden bu denetim
+   kimliksiz kaynakta bağımsızlığın tek kanıtıdır.
+
+**Alan uyuşmazlığı:** FLEURS haber/ansiklopedi cümleleridir (ortalama 12,6 saniye,
+17 kelime); VoxFlow'un alanı 1–3 saniyelik kısa komutlardır. Uyarlama "Türkçe konuşma"
+yönünde iyileştirir, "komut alanı" yönünde değil.
+
+Aşağıdaki kendi kayıt protokolümüz **ikincil** aşamadır: alan sözcüklerini (uygulama ve
+site adları, komut kalıpları) öğretmek için eklenir ve sonuç "genel veri + alan verisi"
+olarak ayrı raporlanır.
 
 ## Toplama hedefleri (öneri, ölçülmüş sayı değil)
 - NLU: ≥50 komut değerlendirme, ≥5 örnek/niyet, ≥10 unsupported/unknown.
