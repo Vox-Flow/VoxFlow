@@ -120,4 +120,6 @@ def test_build_asr_prompt_contains_allowlist_names() -> None:
         open_url=lambda u: True,
     )
     p = build_asr_prompt(launcher)
-    assert "firefox" in p and "youtube" in p and "görev ekle" in p and len(p) < 800
+    # Komut sözlüğü artık anahtar kelime listesi değil tam Türkçe cümleler
+    # (bkz. test_asr_prompt.py ve wiring.COMMAND_EXAMPLES).
+    assert "firefox" in p and "youtube" in p and "görev oluştur" in p and len(p) < 800
