@@ -98,6 +98,20 @@ def make_collator(processor, decoder_start_token_id: int):  # type: ignore[no-un
     return collate
 
 
+def config_label(cfg_path: Path) -> str:
+    """Kayıt için config yolu; depo dışındaysa mutlak yol olarak bırakılır.
+
+    `relative_to` depo dışı bir yol verildiğinde ValueError atıyordu ve
+    eğitim BİTTİKTEN sonra run_record.json yazılırken çöküyordu (Kaggle
+    koşusu, 2026-12-04). Model o noktada zaten kaydedilmiş oluyor, yani
+    eğitim boşa gitmiyordu — ama koşu hata kodu ile bitiyordu.
+    """
+    try:
+        return str(cfg_path.resolve().relative_to(ROOT))
+    except ValueError:
+        return str(cfg_path)
+
+
 def train(cfg: dict, cfg_path: Path, output: Path) -> int:  # type: ignore[type-arg]
     try:
         import torch
@@ -249,7 +263,7 @@ def train(cfg: dict, cfg_path: Path, output: Path) -> int:  # type: ignore[type-
     (output / "run_record.json").write_text(
         json.dumps(
             {
-                "config": str(cfg_path.relative_to(ROOT)),
+                "config": config_label(cfg_path),
                 "config_sha256": config_hash(cfg_path),
                 "base_model": cfg["base_model"],
                 "seed": t.get("seed", 42),
