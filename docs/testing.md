@@ -33,8 +33,15 @@ Ayrıntı: `docs/evaluation_protocol.md`. Üç ayrı ölçüm: ASR (WER/CER), NL
 | 2026-11-01 | Ollama model kıyası (qwen2.5 1.5b/3b, gemma3 4b, llama3.2 3b): en iyi qwen2.5:3b few-shot 0.879 | `experiments/reports/2026-11-01_nlu_ollama_model_bench.md` |
 | 2026-11-01 | Whisper base vs small gerçek mikrofon duman testi (n≈10, tek konuşmacı): small + initial_prompt tüm komutları doğru yazdı | `experiments/reports/2026-11-01_asr_whisper_base_vs_small_smoke.md` |
 | 2026-11-25 | Kural / Qwen 3B / Qwen 1.5B / hibrit karşılaştırması (n=66): kural 1,000 · hibrit 0,985 · 3B 0,803 · 1.5B 0,727 | `experiments/reports/2026-11-25_nlu_provider_comparison.md` |
-| 2026-11-25 | Hibrit yönlendirme düzeltmesi sonrası (#37): hibrit **1,000**, LLM çağrısı 4→3, gecikme 473→372 ms | aynı rapor + PR #37 |
-Henüz ölçülmeyen: ASR WER (konuşmacı-ayrık küme), uçtan uca sesli işlem başarı oranı.
+| 2026-11-25 | Hibrit yönlendirme düzeltmesi sonrası (#37): hibrit **1,000**, LLM çağrısı 4→3, gecikme 473→372 ms | ayrı rapor yok; PR #37 açıklamasındaki koşu çıktısı |
+| 2026-11-27 | **Tutulmuş küme** (nlu_test_v2, n=36): kurallı niyet doğruluğu **0,722**, makro-F1 0,720, slot EM 0,694 | `experiments/reports/2026-11-27_nlu_holdout_v2.md` |
+
+**Sayıları okurken:** `nlu_dev_v1` artık bir **geliştirme** kümesidir — hataları kuralları düzeltmek
+için kullanıldı, oradaki 1,000 genelleme başarımı değildir. Raporda kullanılacak sayı tutulmuş
+kümeden gelir (0,722).
+
+Henüz ölçülmeyen: uyarlama sonrası ASR WER, uçtan uca **sesli** işlem başarı oranı (şimdiye kadar
+yalnızca referans metinle ölçüldü).
 
 ## Platform doğrulama tablosu (manuel)
 | Özellik | Linux | Windows | macOS |
@@ -46,9 +53,9 @@ Henüz ölçülmeyen: ASR WER (konuşmacı-ayrık küme), uçtan uca sesli işle
 | `voxflow devices` | – | ✘ Helin, 2026-11-27: **komut yok** (`invalid choice`); mevcut komutlar chat, listen, info, record, verify | – |
 | Uygulama açma (gerçek) | – | – | – |
 | Site açma (gerçek tarayıcı) | – | – | – |
-| `record` (veri toplama) | – | ✘ Helin, 2026-11-27: **tamamlanamadı** — varsayılan giriş sanal kablo, sessizlik kaydediliyor (aşağıya bkz.). Kayıt/manifest oluşmadı. Not: issue'daki `--count 1` yok, `--limit 1` ve zorunlu `--speaker`, `--split` gerekir | – |
-| `listen` mikrofon kaydı | ✅ Melike, 2026-11-01 (dahili mikrofon, PipeWire; loopback ile sentetik sinyal de doğrulandı) | ✘ Helin, 2026-11-27: **doğrulanamadı** — aynı neden (varsayılan giriş sanal kablo). Çalıştırılıp sonucu görülmedi | – |
-| faster-whisper transkripsiyon | ✅ Melike, 2026-11-01 (small+prompt, CPU; rapor: `experiments/reports/2026-11-01_asr_whisper_base_vs_small_smoke.md`) | – | – |
+| `record` (veri toplama) | – | ✅ Helin, 2026-11-28: sanal kablo sürücüsü kapatılıp varsayılan giriş Realtek olunca 1 kayıt alındı (rms ≈ 0,006) ve manifest yazıldı. 2026-11-27'de sanal kablo varsayılanken **tamamlanamamıştı** (sessizlik, aşağıya bkz.). Not: `--count` yok, `--limit` ve `--speaker spk_NN`, `--split` gerekir | – |
+| `listen` mikrofon kaydı | ✅ Melike, 2026-11-01 (dahili mikrofon, PipeWire; loopback ile sentetik sinyal de doğrulandı) | ✅ Helin, 2026-11-28: Realtek, Enter-Enter-çık akışı, 5,9 sn kayıt, çökme yok, çıkış kodu 0, Türkçe çıktı bozulmadı. 2026-11-27'de sanal kablo yüzünden doğrulanamamıştı | – |
+| faster-whisper transkripsiyon | ✅ Melike, 2026-11-01 (small+prompt, CPU; rapor: `experiments/reports/2026-11-01_asr_whisper_base_vs_small_smoke.md`) | ✅ Helin, 2026-11-28: `listen` ile gerçek mikrofon, `base`, CPU, 0,79 sn; "Saat kaç" doğru tanındı ama sonuna uydurma "Saat altuz." eklendi. **Tek deneme, duman testi; ölçüm değil.** Toplu WER: `experiments/reports/2026-11-28_asr_baseline_base.md` (FLEURS, CPU) | – |
 "–" = henüz denenmedi. CI (GitHub Actions) üç OS'te yalnızca pytest/ruff/CLI duman testini koşar.
 
 ### Windows denemesi (2026-11-27, Helin)
@@ -64,9 +71,11 @@ Ortam: Windows 11 Pro, Python 3.12, sounddevice 0.5.6, MME/WASAPI/WDM-KS sürüc
 | Türkçe karakterli çıktı (`--help`, `info`) | ✅ `PYTHONUTF8` ayarlanmadan bozulma yok |
 
 **Bulgu 1 — cihaz seçilemiyor:** `SounddeviceCapture` `InputStream`'i cihaz vermeden açar, yani Windows'un varsayılan giriş cihazını kullanır. Bu makinede varsayılan sanal bir ses kablosu olduğu için `record` ve `listen` **sessizlik kaydeder**; hata vermez, kullanıcıya "çalıştı" gibi görünür. Varsayılanı Realtek'e çevirme denemesi (Ayarlar ve `mmsys.cpl`) bu makinede uygulanmadı; neden belirlenemedi (sanal kablo yazılımı varsayılanı geri almış olabilir).
-**Bulgu 2 — sessizlik uyarısı yok:** `listen` yolunda RMS<1e-4 uyarısı Linux'ta birim testle doğrulanmıştı; Windows'ta gerçek akışta görülmedi.
+**Bulgu 1 çözümü (2026-11-28, yalnızca bu makine):** "Virtual Audio Cable" sürücüsü Aygıt Yöneticisi'nden devre dışı bırakıldı (yönetici yetkisiyle); varsayılan giriş Realtek'e döndü ve `record`/`listen` çalıştı. Bu bir ortam çözümü; uygulama hâlâ cihaz seçmiyor, varsayılan giriş sanal kablo olan herkes aynı sessizliği alır.
+**Bulgu 2 — sessizlik uyarısı:** `listen` yolunda RMS<1e-4 uyarısı Linux'ta birim testle doğrulanmıştı. Windows'ta sessiz girişle gerçek akışta **görülmedi** (2026-11-27'deki koşuda uyarı çıktığına dair kayıt yok; 2026-11-28'de giriş sessiz olmadığı için tetiklenmedi, yeniden denenmedi).
 **Bulgu 3 — komut/dokümantasyon farkı:** `voxflow devices` yok, `record --count` yok. Cihaz listesi için şimdilik `python -c "import sounddevice as sd; print(sd.query_devices())"`.
 **Bulgu 4 — WASAPI:** 16 kHz paylaşımlı kipte reddediliyor; uygulama WASAPI seçerse yeniden örnekleme gerekir (şu an MME varsayılan).
+`voxflow devices` (PR #64) bu tabloda **henüz doğrulanmış sayılmaz**: `--device` indeksle denendi ve çalışıyor, ad parçasıyla seçim Windows'ta aynı mikrofon her host API'de ayrı listelendiği için çoklu eşleşme veriyor; ayrıntı #64 yorumunda. Merge olunca satırı güncelleyin.
 Önerilen ayrı issue'lar (düzeltilmedi): (a) `--device` seçeneği ve cihaz listesi komutu, (b) sessiz kayıt tespiti ve uyarısı, (c) WASAPI örnekleme hızı.
 
 ### CI'nın yakaladığı platform hatası (2026-10-19)
