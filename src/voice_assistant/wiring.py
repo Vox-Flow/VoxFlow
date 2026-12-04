@@ -64,28 +64,44 @@ def build_interpreter(
     return rule
 
 
-COMMAND_HINTS = (
-    "görev ekle",
-    "not al",
-    "görevleri listele",
-    "geçmişi göster",
-    "geçmişi sil",
-    "youtube'da ara",
-    "vazgeçtim",
-    "iptal et",
-    "evet",
-    "hayır",
-    "yarın",
-    "haftaya",
+# Whisper'ın initial_prompt'u bir "önceki bağlam" metnidir: model devamını aynı
+# dilde ve üslupta beklemeye başlar. Bu yüzden **tam Türkçe cümleler** veriyoruz,
+# anahtar kelime listesi değil. Ölçülen etki (gerçek kayıt, 2026-12-04):
+#   prompt yok            -> "bu akşam içine spor salanı göre de ekleyin"
+#   yalnız ad listesi     -> "bu akşam içine SPORTS ALANI görevi ekleyin"   (İngilizceye kayıyor)
+#   Türkçe cümleler       -> "bu akşam İÇİN SPOR SALONU görev ekleyin"
+COMMAND_EXAMPLES = (
+    # Hiçbiri nlu_dev_v1 ya da nlu_test_v2 içindeki bir cümle DEĞİLDİR; test
+    # cümlesini prompt'a koymak ölçümü geçersiz kılar (bir test bunu korur).
+    "Cuma akşamı yüzme antrenmanı görevi ekle.",
+    "Pazartesi toplantı hazırlığı diye görev oluştur.",
+    "Not al: çamaşır makinesini çalıştır.",
+    "Bu haftaki görevleri listele.",
+    "Komut kayıtlarımı ekranda göster.",
+    "Kayıtları temizle.",
+    "Bundan vazgeçtim, iptal edelim.",
+    "Vikipedide Çanakkale Savaşı ara.",
 )
 
 
-def build_asr_prompt(launcher: AllowlistLauncher) -> str:
-    """Whisper için alan sözlüğü: komut kalıpları + izinli uygulama/site takma adları."""
+def build_asr_prompt(launcher: AllowlistLauncher, max_names: int = 12) -> str:
+    """Whisper için alan bağlamı: önce Türkçe örnek komutlar, sonra kısa ad listesi.
+
+    Sıra ve oran önemli: ad listesi başa alınır ya da uzun tutulursa model
+    İngilizceye kayıyor (yukarıdaki ölçüm). Adlar yine de gerekli — "firefox aç",
+    "youtube aç" gibi komutlarda özel adın doğru yazılmasını sağlıyorlar — bu
+    yüzden sona konur ve sayıları sınırlanır.
+    """
     names: list[str] = []
     for spec in list(launcher.apps.values()) + list(launcher.sites.values()):
-        names.extend(a for a in spec.aliases if a not in names)
-    return "VoxFlow sesli asistan komutları: " + ", ".join(COMMAND_HINTS + tuple(names)) + "."
+        # Her kaynaktan yalnızca birincil takma ad; eş anlamlıları listeyi şişiriyor.
+        for alias in spec.aliases[:1]:
+            if alias not in names:
+                names.append(alias)
+    metin = "Türkçe sesli asistan komutları. " + " ".join(COMMAND_EXAMPLES)
+    if names:
+        metin += " Uygulama ve site adları: " + ", ".join(names[:max_names]) + "."
+    return metin
 
 
 def build_recognizer(

@@ -133,6 +133,7 @@ Her karar: bağlam, alternatifler, karar, etkiler, geri dönüş planı. Tarihle
   olarak girer; şema/host değişmez (`tests/unit/test_launcher.py`). Kurallı NLU'da arama
   kalıbı `unsupported` kalıplarından önce denenir ("google'da hava durumu ara" meşru
   aramadır); sonuç her durumda yalnızca allowlist'teki sitenin arama sayfasıdır.
-- **Ölçüm etkisi:** `nlu_test_v2` 36 → 46 örnek (nlu_v2_037–046, search_site). 27 Kasım
-  ölçümü (0,722) ilk 36 satıra (@dad0f85) aittir; yeniden ölçüm gerekir. Kural geliştirme
-  örnekleri ayrı tutuldu: `datasets/manifests/nlu_search_dev_v1.jsonl`.
+- **Ölçüm etkisi:** `nlu_test_v2` **36'da donmuş kalır** (kuralı yazan kişinin yazdığı örnek
+  tutulmuş sayılmaz). Yeni niyetin örnekleri ayrı: `nlu_search_dev_v1.jsonl` (kural yazılırken
+  kullanıldı) ve `nlu_search_test_v1.jsonl` (kural yazılırken görülmedi, ama aynı kişi yazdı).
+  Orijinal 36'da sonuç değişmedi (0,722); rapor: `experiments/reports/2026-12-04_nlu_holdout_v2_search.md`.

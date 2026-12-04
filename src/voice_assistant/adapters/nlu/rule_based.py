@@ -35,30 +35,53 @@ UNSUPPORTED_PATTERNS: tuple[tuple[str, str], ...] = (
     (r"\b(komut|terminal(de)?)\b.*?\b(çalıştır|yaz)", "serbest komut çalıştırma"),
 )
 
+# Nazik emir kipi: "görev ekleyin", "geçmişi gösteriniz", "notu alın".
+# Gerçek ASR çıktısında sık görülüyor — Whisper konuşmayı çoğu zaman bu kipte
+# yazıyor (2026-12-04 ölçümü: "görevi ekle" -> "görevi ekleyin", niyet unknown).
+# Ek isteğe bağlı olduğundan mevcut yalın kip davranışı değişmez.
+_POLITE = r"(?:y?[ıiuü]n(?:[ıiuü]z)?)?"
+
 _TASK_RE = re.compile(
-    r"^(?:bana\s+)?(?:yeni\s+)?(?:bir\s+)?görev\s+(?:ekle|oluştur|kaydet|aç|yaz)(?:\s*[:,]?\s*(?P<rest>.*))?$"
+    r"^(?:bana\s+)?(?:yeni\s+)?(?:bir\s+)?görev\s+(?:ekle|oluştur|kaydet|aç|yaz)"
+    + _POLITE
+    + r"(?:\s*[:,]?\s*(?P<rest>.*))?$"
 )
 _TASK_SUFFIX_RE = re.compile(
-    r"^(?P<rest>.+?)\s+(?:diye|adında|adlı|için|başlıklı)\s+(?:bir\s+)?görev\s+(?:ekle|oluştur|kaydet|yaz)$"
+    r"^(?P<rest>.+?)\s+(?:diye|adında|adlı|için|başlıklı)\s+(?:bir\s+)?görev\s+(?:ekle|oluştur|kaydet|yaz)"
+    + _POLITE
+    + r"$"
 )
-_TASK_SUFFIX2_RE = re.compile(r"^(?P<rest>.+?)\s+görevi(?:ni)?\s+(?:ekle|oluştur|kaydet)$")
+_TASK_SUFFIX2_RE = re.compile(
+    r"^(?P<rest>.+?)\s+görevi(?:ni)?\s+(?:ekle|oluştur|kaydet)" + _POLITE + r"$"
+)
 _REMIND_RE = re.compile(r"^(?:bana\s+)?(?P<rest>.+?)\s*(?:'?[yn]?[iıuü])?\s+hatırlat$")
 _NOTE_RE = re.compile(
-    r"^(?:bana\s+)?(?:yeni\s+)?(?:bir\s+)?not\s+(?:al|ekle|oluştur|kaydet|yaz|tut)(?:\s*[:,]?\s*(?P<rest>.*))?$"
+    r"^(?:bana\s+)?(?:yeni\s+)?(?:bir\s+)?not\s+(?:al|ekle|oluştur|kaydet|yaz|tut)"
+    + _POLITE
+    + r"(?:\s*[:,]?\s*(?P<rest>.*))?$"
 )
 _NOTE_SUFFIX_RE = re.compile(
-    r"^(?P<rest>.+?)\s+(?:diye|şeklinde|olarak)\s+(?:bir\s+)?not\s+(?:al|ekle|oluştur|kaydet|yaz|tut)$"
+    r"^(?P<rest>.+?)\s+(?:diye|şeklinde|olarak)\s+(?:bir\s+)?not\s+(?:al|ekle|oluştur|kaydet|yaz|tut)"
+    + _POLITE
+    + r"$"
 )
-_NOTE_SUFFIX2_RE = re.compile(r"^(?P<rest>.+?)\s+notu(?:nu)?\s+(?:al|ekle|oluştur|kaydet)$")
+_NOTE_SUFFIX2_RE = re.compile(
+    r"^(?P<rest>.+?)\s+notu(?:nu)?\s+(?:al|ekle|oluştur|kaydet)" + _POLITE + r"$"
+)
 _LIST_TASKS_RE = re.compile(
-    r"(görev(ler)?(im)?(i|ı)?\s+(listele|göster|say|oku|neler|nelerdir|var mı|neymiş))"
+    r"(görev(ler)?(im)?(i|ı)?\s+(listele|göster|say|oku)"
+    + _POLITE
+    + r"|görev(ler)?(im)?(i|ı)?\s+(neler|nelerdir|var mı|neymiş))"
     r"|(görevler(im)?\s*(ne(ler)?|neydi)?\s*$)|(^görevlerim$)|(hangi görevler(im)? var)"
     r"|(yapılacaklar(ı|ım)?(\s+listesi(ni)?)?\s+(listele|göster|neler))|(^yapılacaklar(\s+listesi)?(ım)?$)"
 )
 _SHOW_HISTORY_RE = re.compile(
-    r"geçmiş(i|imi)?\s+(göster|listele|oku|aç)|(son\s+)?komutlar(ım)?(ı)?\s+(göster|listele)"
+    r"geçmiş(i|imi)?\s+(göster|listele|oku|aç)"
+    + _POLITE
+    + r"|(son\s+)?komutlar(ım)?(ı)?\s+(göster|listele)"
+    + _POLITE
 )
-_CLEAR_HISTORY_RE = re.compile(r"geçmiş(i|imi)?\s+(sil|temizle|kaldır)")
+_CLEAR_HISTORY_RE = re.compile(r"geçmiş(i|imi)?\s+(sil|temizle|kaldır)" + _POLITE)
 _OPEN_RE = re.compile(
     r"^(?P<target>.+?)\s+"
     r"(?:aç|başlat|çalıştır|gir)(?:ar mısın|abilir misin|sana)?$"
