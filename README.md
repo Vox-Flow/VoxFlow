@@ -6,7 +6,7 @@ Resmî konu: *Ses Kayıtlarını Otomatik Yazıya Dönüştürme Uygulaması*.
 Kullanıcı terminalde Enter ile ses kaydını başlatıp bitirir → konuşma yerel ASR ile Türkçe metne çevrilir →
 niyet yorumlanır ve **doğrulanır** → yalnızca izin verilen işlem yapılır → terminalde (ve varsa yerel TTS ile) geri bildirim verilir.
 
-> Durum (2026-11-27): **Faz 1–3 tamamlandı ve ölçüldü**; `v0.1.0` yayımlandı. Ses hattı gerçek
+> Durum (2026-12-05): **Faz 1–4 tamamlandı ve ölçüldü.** Ses hattı gerçek
 > mikrofon ve Whisper `small` ile uçtan uca çalıştırıldı. Fine-tuning kararı: **Whisper ana izlek**,
 > Qwen eğitilmeden hibrit NLU (ADR-008/009). Uyarlama verisi **FLEURS Türkçe** (ADR-011 — Common Voice
 > Hugging Face'ten kaldırıldı). **Sırada:** Whisper uyarlaması ve uyarlama sonrası WER karşılaştırması.
@@ -22,8 +22,19 @@ uv venv .venv && uv pip install -e '.[dev]'
 .venv/bin/voxflow --text "görev ekle" --text "Matematik ödevi"   # çok turlu akış
 .venv/bin/voxflow chat                                             # etkileşimli metin modu
 .venv/bin/voxflow info                                             # adaptör/ortam durumu
-.venv/bin/python -m pytest                                         # 119 test, <5 sn
+.venv/bin/python -m pytest                                         # 303 test, ~1 sn
 ```
+Sesli mod ek bağımlılık ister; `--extra` bayrakları olmadan sahte (mock) ASR devreye girer
+ve her kayıt boş metin döner:
+
+```bash
+uv sync --extra dev --extra audio --extra asr
+uv run --extra audio --extra asr voxflow devices          # mikrofonları listele
+uv run --extra audio --extra asr voxflow listen --device 2  # belirli aygıtla dinle
+uv run --extra audio --extra asr voxflow listen --audio-file kayit.wav  # mikrofonsuz
+uv run voxflow --ui rich chat                              # renkli terminal sunumu
+```
+
 Ayrıntılı kurulum, çevrimdışı mod ve ses/ASR seçenekleri: [`docs/setup.md`](docs/setup.md).
 
 ## Neler yapabilir (ilk sürüm kapsamı)
@@ -60,12 +71,14 @@ src/voice_assistant/   domain/ ports/ adapters/{audio,asr,nlu,tts,platforms,stor
 tests/                 unit/ integration/  (model/ses gerektirmez)
 config/                *.example.json (gerçek dosyalar gitignore)
 datasets/              manifests/ (yalnızca sentetik örnek)  docs/dataset_protocol.md
-experiments/           nlu/eval_rule_based.py  asr/eval_wer.py  reports/ (boş: henüz ölçüm yok)
-docs/                  architecture, interfaces, decisions (ADR), testing, setup, team_tasks, traceability, dataset_protocol
+experiments/           nlu/ asr/ e2e/ değerlendirme betikleri  reports/ (16 ölçüm raporu)
+docs/                  architecture, interfaces, decisions (ADR), testing, setup, team_tasks,
+                       traceability, dataset_protocol, evaluation_protocol, references,
+                       report_tables, final_report_tr
 ```
 
 ## Model eğitimi — karar verildi (2026-10-20)
-Hoca: "hazır bir modeli kendi verilerinizle fine-tune etmeniz yeterli." Ekip kararı: **Whisper (`openai/whisper-base`) FLEURS Türkçe ile fine-tune edilir** (ADR-011; kendi gönüllü kayıtlarımız ikinci aşama) (WER/CER + uçtan uca işlem doğruluğu, konuşmacı-ayrık test). NLU tarafında Qwen2.5 **eğitilmez**; Ollama üzerinden hazır haliyle, hibrit modda (önce kural, bilinmezse LLM) isteğe bağlı kullanılır. Ayrıntı ve riskler: `docs/decisions.md` ADR-008, ADR-009. **Durum:** Whisper `base`/`small` ve Qwen2.5 modelleri indirildi ve ölçüldü; uyarlama (fine-tune) **henüz yapılmadı**, uyarlama sonrası karşılaştırma bekliyor.
+Hoca: "hazır bir modeli kendi verilerinizle fine-tune etmeniz yeterli." Ekip kararı: **Whisper (`openai/whisper-base`) FLEURS Türkçe ile fine-tune edilir** (ADR-011; kendi gönüllü kayıtlarımız ikinci aşama) (WER/CER + uçtan uca işlem doğruluğu, konuşmacı-ayrık test). NLU tarafında Qwen2.5 **eğitilmez**; Ollama üzerinden hazır haliyle, hibrit modda (önce kural, bilinmezse LLM) isteğe bağlı kullanılır. Ayrıntı ve riskler: `docs/decisions.md` ADR-008, ADR-009. **Durum:** Uyarlama **yapıldı ve ölçüldü.** Aynı dondurulmuş test kümesinde taban WER 0,2586, uyarlama sonrası 0,3035 — yani bu ayarla uyarlama başarımı **iyileştirmedi**. Kök neden incelemesi ve nedenler: `docs/final_report_tr.md` Bölüm 6.6 ve 7.2.
 
 ## Ekip
 Görev dağılımı ve kabul kriterleri: [`docs/team_tasks.md`](docs/team_tasks.md). Her PR başka bir üye tarafından gözden geçirilir.

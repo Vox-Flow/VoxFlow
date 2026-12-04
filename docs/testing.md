@@ -20,11 +20,11 @@ uv venv .venv && uv pip install -e '.[dev]'
 ## Henüz test edilmeyenler (açıkça)
 - `SounddeviceCapture` gerçek mikrofon ile (donanım gerekir) — Faz 2'de manuel protokol.
 - `FasterWhisperRecognizer` gerçek model ile (model indirilmedi).
-- Ollama adaptörü (Faz 3'te yazılacak).
+- ~~Ollama adaptörü~~ — yazıldı ve test edildi (`test_ollama_interpreter.py`).
 - Windows/macOS komut yolları (yalnızca kod yolu; `platform_name` parametresi ile birim testte simüle edilebilir).
 
 ## Değerlendirme protokolü
-Ayrıntı: `docs/evaluation_protocol.md`. Üç ayrı ölçüm: ASR (WER/CER), NLU (intent accuracy, macro-F1, slot EM) ve **işlem başarı oranı** (doğru fonksiyon, doğru parametreyle, mock launcher ile). Metin kümesi: `datasets/manifests/nlu_dev_v1.jsonl` (66, dondurulmuş). Hedef %90 doğru işlem seçimi — ölçülmeden yazılmaz.
+Ayrıntı: `docs/evaluation_protocol.md`. Üç ayrı ölçüm: ASR (WER/CER), NLU (intent accuracy, macro-F1, slot EM) ve **işlem başarı oranı** (doğru fonksiyon, doğru parametreyle, mock launcher ile). Metin kümeleri: `nlu_dev_v1.jsonl` (66, **geliştirme**) ve `nlu_test_v2.jsonl` (36, **tutulmuş/dondurulmuş**). Hedef %90 doğru işlem seçimi — ölçülmeden yazılmaz.
 
 ## Yapılan ölçümler
 | Tarih | Ne | Rapor |

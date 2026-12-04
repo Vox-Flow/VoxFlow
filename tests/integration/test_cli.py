@@ -211,3 +211,13 @@ def test_listen_audio_file_missing_file_is_clean_error(tmp_path, monkeypatch, ca
     out = capsys.readouterr().out
     assert rc == 1
     assert "E_AUDIO" in out
+
+
+def test_version_matches_package_metadata() -> None:
+    """Sürüm iki yerde tutulursa ayrışır; pyproject tek kaynak olmalı."""
+    from importlib.metadata import version
+
+    from voice_assistant import __version__
+
+    assert __version__ == version("voxflow")
+    assert __version__ != "0.0.0+kaynak", "paket kurulu değil; sürüm okunamadı"

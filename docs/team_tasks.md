@@ -4,56 +4,34 @@ Roller: **H** Helin (entegrasyon lideri), **İ** İremsu (ses/ASR), **M** Melike
 
 Haftalık rapor ve sunum iskeletleri: `docs/weekly/`.
 
-## Güncel durum (27 Kasım 2026) — kanban: https://github.com/orgs/Vox-Flow/projects/3
+## Güncel durum (5 Aralık 2026) — kanban: https://github.com/orgs/Vox-Flow/projects/3
 
-**Bitti:** Faz 1 (metin modu), Faz 2 altyapısı (mikrofon, Whisper, kayıt aracı),
-Faz 3 (hibrit NLU + ASR hata toleransı + GPU gecikme ölçümü). `v0.1.0` yayımlandı.
+**Bitti:** Faz 1 (metin modu), Faz 2 (ses hattı), Faz 3 (hibrit NLU), **Faz 4 (uyarlama
+koşuldu ve ölçüldü)**. Dönem raporu 9 bölüm hâlinde yazıldı. Açık PR yok.
 
-**Kritik yol:** veri (İremsu) → eğitim ortamı (Helin) → eğitim koşusu (Helin) →
-uyarlama sonrası ölçüm (İremsu) → uçtan uca değerlendirme + rapor (hepimiz).
+**Ölçülen başlıca değerler**
 
-### Nereden başlanır
+| Ölçüm | Değer | Kaynak |
+|---|---|---|
+| Kurallı NLU, tutulmuş küme | niyet 0,722 · işlem 0,694 | `2026-11-27_nlu_holdout_v2.md` |
+| ASR tabanı (743 örnek) | base 0,2572 · small 0,1350 | `2026-11-27_asr_baseline_fleurs.md` |
+| Uyarlama sonrası | **0,3035** (iyileşme yok) | `2026-11-28_asr_finetuned_ct2.md` |
+| Uyarlama yinelemesi | yitim 6,38 → 1,10 | `2026-12-04_asr_kaggle_finetune_rerun.md` |
 
-Her üyenin **tek giriş noktası** bir günlük issue'dur; diğer issue'lar oradan sıralı olarak
-açılır. Bekleyen işler `bloke` etiketiyle işaretlidir — üstüne atanmış görünse bile
-başka bir işin bitmesini bekliyor demektir, başlanmaz.
+**Kalan tek ölçüm:** uçtan uca **sesli** işlem başarı oranı (#67/#41). Araçlar hazır,
+36 cümlelik kayıt bekleniyor. FLEURS bu ölçüm için kullanılamıyor.
 
-| Üye | Giriş noktası |
-|---|---|
-| Helin | #50 |
-| İremsu | #40 |
-| Melike | #35 |
+**Teslim adımları**
 
-Aynı iş iki yerde yazılmaz: günlük issue kısa bir sıra listesidir, kabul kriterleri
-işin kendi issue'sunda durur.
+| İş | Sahip | Durum |
+|---|---|---|
+| Rapor Bölüm 1–9 | Melike | ✅ |
+| Sesli uçtan uca ölçüm (#67) | Melike | kayıt bekliyor |
+| macOS doğrulaması | İremsu | yapılmadı, raporda eksik olarak yazıldı |
+| Sürüm etiketi ve `main` birleştirmesi (#45) | Melike | sırada |
 
-### Bugün açık işler
-
-| Issue | İş | Sahip | Bağımlılık |
-|---|---|---|---|
-| #49 (PR) | Common Voice hazırlama hattı — gerçek veriyle koşu | İremsu | — |
-| #40 | Günlük: ortam → Common Voice → WER tabanı | İremsu | — |
-| #50 | Günlük: #48 düzeltmesi, eğitim ortamı, Windows doğrulaması | Helin | — |
-| #35 | Bağımsız NLU test kümesi (nlu_test_v2) | Melike | — |
-
-### Sıradaki işler
-
-| Issue | İş | Sahip | Bağımlılık |
-|---|---|---|---|
-| #48 | Uydurma tarih doğrulamadan geçiyor (güvenlik) | Helin | — |
-| #12 | Windows/macOS platform doğrulaması | Helin | — |
-| #4 | WER/CER tabanı (uyarlama öncesi) | İremsu | #49 |
-| #8 | **Ana izlek:** Whisper uyarlaması (6 adım, iki sahipli) | İremsu + Helin | #4 |
-| #41 | Uçtan uca sesli değerlendirme | Melike | #8 |
-| #42 #43 #44 | Rapor bölümleri | Melike / Helin / İremsu | #41 |
-| #45 | v1.0 sürüm teslimi ve etiket | Melike | #42–#44 |
-
-**İkinci aşama (ana teslimin parçası değil):** #3 gönüllü ses kaydı, #17 izin formundaki
-iki ekip kararı. ADR-010 sonrası bunlar uyarlamayı bloke etmiyor.
-
-**Neden #8 iki sahipli:** veri macOS'ta hazırlanıyor, eğitim Windows + RTX 4050'de koşacak.
-Sınır #8'de tablo hâlinde yazılı. Bu yüzden manifestlerdeki `audio_path` depo köküne göre
-göreli yazılır — mutlak yol makineler arasında taşınmaz.
+**İkinci aşama (teslimin parçası değil):** #3 gönüllü ses kaydı, #17 izin formu
+kararları, #61 WASAPI.
 
 ## Faz 1 — tamamlanan iskelet
 | # | İş | Sorumlu | Durum |
