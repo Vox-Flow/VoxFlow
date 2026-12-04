@@ -69,6 +69,35 @@ def dry_run(cfg: dict, cfg_path: Path) -> int:  # type: ignore[type-arg]
     return 0 if rep.ok else 1
 
 
+def make_collator(processor, decoder_start_token_id: int):  # type: ignore[no-untyped-def]
+    """Toplu örnekleri modelin beklediği biçime getirir.
+
+    Kritik ayrıntı — `decoder_start_token_id`, `bos_token_id` DEĞİLDİR:
+    Whisper'da `bos_token_id` 50257 (`<|endoftext|>`), çözücünün başlangıç
+    belirteci ise 50258 (`<|startoftranscript|>`). Tokenizer etiketleri 50258
+    ile başlatır; model ise `shift_tokens_right` ile başa bir 50258 daha ekler.
+    Bu belirteç etiketlerden **atılmazsa** çözücü girdisi iki kez başlar ve
+    model özel ön ek belirteçlerini içerikmiş gibi tahmin etmeye zorlanır —
+    kayıp şişer, uyarlama tabandan kötü çıkar (#63 koşusunda başlangıç kaybı
+    6,38 ölçülmüştü).
+    """
+
+    def collate(feats):  # type: ignore[no-untyped-def]
+        inp = processor.feature_extractor.pad(
+            [{"input_features": f["input_features"]} for f in feats], return_tensors="pt"
+        )
+        lab = processor.tokenizer.pad(
+            [{"input_ids": f["labels"]} for f in feats], return_tensors="pt"
+        )
+        labels = lab["input_ids"].masked_fill(lab.attention_mask.ne(1), -100)
+        if (labels[:, 0] == decoder_start_token_id).all():
+            labels = labels[:, 1:]
+        inp["labels"] = labels
+        return inp
+
+    return collate
+
+
 def train(cfg: dict, cfg_path: Path, output: Path) -> int:  # type: ignore[type-arg]
     try:
         import torch
@@ -141,19 +170,7 @@ def train(cfg: dict, cfg_path: Path, output: Path) -> int:  # type: ignore[type-
 
     ds = ds.map(prep, remove_columns=ds["train"].column_names)
 
-    class Collator:
-        def __call__(self, feats):  # type: ignore[no-untyped-def]
-            inp = processor.feature_extractor.pad(
-                [{"input_features": f["input_features"]} for f in feats], return_tensors="pt"
-            )
-            lab = processor.tokenizer.pad(
-                [{"input_ids": f["labels"]} for f in feats], return_tensors="pt"
-            )
-            labels = lab["input_ids"].masked_fill(lab.attention_mask.ne(1), -100)
-            if (labels[:, 0] == processor.tokenizer.bos_token_id).all():
-                labels = labels[:, 1:]
-            inp["labels"] = labels
-            return inp
+    collator = make_collator(processor, model.config.decoder_start_token_id)
 
     wer_metric = evaluate.load("wer")
     cer_metric = evaluate.load("cer")
@@ -198,7 +215,7 @@ def train(cfg: dict, cfg_path: Path, output: Path) -> int:  # type: ignore[type-
         args=args,
         train_dataset=ds["train"],
         eval_dataset=ds["val"],
-        data_collator=Collator(),
+        data_collator=collator,
         compute_metrics=compute_metrics,
         processing_class=processor.feature_extractor,
     )
