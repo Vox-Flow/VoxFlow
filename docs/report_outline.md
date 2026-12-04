@@ -16,11 +16,11 @@ Dil: Türkçe. Hedef uzunluk: 20–30 sayfa + ekler. Format kararı (Word/LaTeX)
 ## 3. İlgili çalışmalar
 - ASR: Whisper, faster-whisper/CTranslate2; Türkçe ASR çalışmaları; Common Voice TR.
 - NLU: kurallı sistemler vs küçük LLM ile yapılandırılmış çıktı; Türkçe LLM'ler (Qwen, Gemma, yerli modeller) — yalnızca gerçekten okunan kaynaklar; uydurma atıf yok.
-- Sorumlu: Helin (NLU), İremsu (ASR). Kaynak listesi: `docs/references.md` (açılacak).
+- Sorumlu: Helin (NLU), İremsu (ASR). Kaynak listesi: `docs/references.md` (açıldı; 7 künye doğrulandı, 4 konu başlığı üyelerden bekliyor).
 
 ## 4. Mimari ve tasarım
 - Katman şeması; port/adaptör; güvenlik zinciri (LLM yalnızca Intent seçer, validator, sabit dispatcher).
-- Karar kayıtları: ADR-001…009 özet tablosu (neden/alternatif/karar).
+- Karar kayıtları: ADR-001…011 özet tablosu (neden / alternatif / karar / durum) (neden/alternatif/karar).
 - Diyalog durum makinesi: bekleyen işlem, onay, iptal.
 - Kaynak: `docs/architecture.md`, `docs/interfaces.md`, `docs/decisions.md`.
 
