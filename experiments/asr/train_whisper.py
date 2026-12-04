@@ -156,6 +156,29 @@ def train(cfg: dict, cfg_path: Path, output: Path) -> int:  # type: ignore[type-
 
     files = {k: str(ROOT / d[f"{k}_manifest"]) for k in ("train", "val")}
     ds = load_dataset("json", data_files=files)
+
+    # Süre filtresi config'de yazılıydı ama hiç uygulanmıyordu: FLEURS eğitim
+    # kümesinin %17'si 15 saniyelik sınırın üstünde. Config'in söylediği ile
+    # yapılan iş aynı olmalı, yoksa raporlanan kurulum gerçeği yansıtmaz.
+    lo, hi = d.get("min_duration_s"), d.get("max_duration_s")
+    if lo is not None or hi is not None:
+        onceki = {k: len(v) for k, v in ds.items()}
+        ds = ds.filter(
+            lambda r: (
+                (lo is None or r["duration_s"] >= lo) and (hi is None or r["duration_s"] <= hi)
+            )
+        )
+        for split, before in onceki.items():
+            after = len(ds[split])
+            if after != before:
+                print(
+                    f"  {split}: {before - after} örnek süre filtresiyle elendi "
+                    f"[{lo}, {hi}] sn → {after} kaldı",
+                    file=sys.stderr,
+                )
+            if after == 0:
+                raise SystemExit(f"{split} bölmesinde süre filtresinden geçen örnek yok.")
+
     ds = ds.cast_column("audio_path", Audio(sampling_rate=d["sample_rate"]))
 
     from voice_assistant.services.text_utils import normalize
