@@ -56,7 +56,7 @@ Bu fark, raporun ana bulgularından biridir (Bölüm 7).
 Görev/not **silme, düzenleme ve tamamlama**; serbest komut çalıştırma; keyfî URL
 açma; sürekli dinleme ve wake word; arama sonucundan ilk öğeyi seçme. Bunlar
 yapılamadığı için değil, **ilk sürümün güvenilir ve test edilebilir kalması için**
-dışarıda bırakılmıştır (ADR-012, Bölüm 4.4).
+dışarıda bırakılmıştır (ADR-012, Bölüm 4.5).
 
 ---
 
@@ -212,9 +212,24 @@ sınırını bildirir: `unknown` (anlaşılmadı) ve `unsupported` (anlaşıldı
 kapsam dışı). Bu ikisinin ayrı olması kullanıcıya farklı mesaj verilmesini sağlar
 ve ölçümde de ayrı sınıf olarak değerlendirilir.
 
-### 4.4 Karar kayıtları
+### 4.4 Sesli yanıt
 
-Tasarım kararları 12 ADR olarak kayıtlıdır. Özet tablo (neden / alternatif / karar /
+Sistem, sonucu terminalde gösterdiği gibi sesli olarak da bildirebilir. Varsayılan
+sentezleyici işletim sistemiyle birlikte gelen `espeak` tabanlı bileşendir:
+bağımlılıksızdır ve her platformda bulunur, ancak sesi robotiktir. Daha doğal bir
+seçenek olarak Piper (ONNX, yerel, işlemci üzerinde) isteğe bağlı olarak
+eklenmiştir (ADR-013).
+
+İki kısıt bilinçlidir. Birincisi, **kod hiçbir model indirmez**; Piper ses modeli
+kullanıcı tarafından indirilip yapılandırmada gösterilir, böylece "modeller yerel,
+veri izinsiz dışarı çıkmaz" ilkesi korunur. İkincisi, kullanılan Türkçe ses
+modelinin veri lisansı CC BY-NC-SA 4.0'dır; **ticari kullanıma kapalıdır** ve bu
+kısıt karar kaydında açıkça belirtilmiştir. Bulut tabanlı sentez, güvenlik
+sınırlarıyla çeliştiği için değerlendirme dışı bırakılmıştır.
+
+### 4.5 Karar kayıtları
+
+Tasarım kararları 13 ADR olarak kayıtlıdır. Özet tablo (neden / alternatif / karar /
 **durum**) `docs/report_tables.md` Tablo 1'dedir. Durum sütunu önemlidir: ADR-007
 kapatılmış, ADR-010 ise ADR-011 ile geçersiz kılınmıştır.
 
@@ -624,7 +639,7 @@ ve `docs/team_tasks.md`.
 **Ek E — Gönüllü izin formu.** Katılım, saklama, geri çekilme ve ayrı bulut izni:
 `docs/consent_form_tr.md`.
 
-**Ek F — Karar kayıtları.** 12 karar kaydının tam metni: `docs/decisions.md`;
+**Ek F — Karar kayıtları.** 13 karar kaydının tam metni: `docs/decisions.md`;
 özet tablo: `docs/report_tables.md` Tablo 1.
 
 **Ek G — Ölçüm raporları.** Tüm deney kayıtları: `experiments/reports/`.
