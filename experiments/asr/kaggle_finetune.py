@@ -44,7 +44,8 @@ kos(
 )
 
 # ---------------------------------------------------------- 1. FLEURS indir
-HAM = f"{REPO}/datasets/raw/fleurs_tr"
+HAM = "/kaggle/working/fleurs_tr"  # repo dışında: yeniden klonlamak veriyi silmesin
+SES = "/kaggle/working/fleurs_audio"
 os.makedirs(HAM, exist_ok=True)
 B = "https://huggingface.co/datasets/google/fleurs/resolve/main/data/tr_tr"
 for ad in ("train.tsv", "dev.tsv", "test.tsv"):
@@ -57,8 +58,8 @@ for ad in ("train.tar.gz", "dev.tar.gz", "test.tar.gz"):
 # ------------------------------------------------- 2. Manifestler (ADR-011)
 # prepare_fleurs.py float32 WAV'ı PCM-16'ya çevirir, protokol şemasında manifest yazar.
 kos(
-    "python experiments/asr/prepare_fleurs.py --dataset-dir datasets/raw/fleurs_tr "
-    "--splits train dev test --max-hours 2"
+    f"python experiments/asr/prepare_fleurs.py --dataset-dir {HAM} "
+    f"--audio-root {SES} --splits train dev test --max-hours 2"
 )
 kos(
     "python experiments/asr/validate_manifest.py "
@@ -70,8 +71,13 @@ kos(
 # train_whisper.py local_files_only=True kullanıyor; önce önbelleğe alalım.
 from huggingface_hub import snapshot_download  # noqa: E402
 
-snapshot_download("openai/whisper-base")
-print("openai/whisper-base önbellekte")
+# İKİ AYRI model gerekiyor ve ikisi de yerelde olmalı (local_files_only=True):
+#   openai/whisper-base          -> eğitim (transformers)
+#   Systran/faster-whisper-base  -> ölçüm (faster-whisper/CTranslate2)
+# İlk koşuda yalnızca birincisi indirilmişti ve taban ölçümü "model yok" diye düştü.
+for depo in ("openai/whisper-base", "Systran/faster-whisper-base"):
+    snapshot_download(depo)
+    print(f"{depo} önbellekte")
 
 # --------------------------------------------------------- 4. TABAN ölçümü
 print("\n" + "=" * 70 + "\nTABAN WER (uyarlama öncesi)\n" + "=" * 70, flush=True)
