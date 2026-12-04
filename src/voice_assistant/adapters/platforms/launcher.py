@@ -2,7 +2,8 @@
 
 Güvenlik ilkeleri:
 - Komut satırı yalnızca konfigürasyondan gelen sabit argüman listesidir (shell=False).
-- Kullanıcı metni asla komuta veya URL'ye eklenmez; yalnızca allowlist anahtarı seçilir.
+- Kullanıcı metni asla komuta eklenmez; URL'ye yalnızca allowlist'teki `search_url`
+  şablonunun `{query}` yerine, URL-encode edilmiş ve uzunluğu sınırlı olarak girer.
 - Uygulama PATH'te yoksa anlaşılır hata (E_APP_NOT_FOUND).
 - webbrowser.open yalnızca "açma isteği gönderildi" anlamına gelir; yüklendi denmez.
 """
@@ -15,11 +16,13 @@ import subprocess
 import webbrowser
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
-from urllib.parse import urlparse
+from urllib.parse import quote_plus, urlparse
 
 from voice_assistant.domain.errors import AppNotFoundError, NotAllowedError
 
 Platform = str  # "linux" | "windows" | "macos"
+QUERY_PLACEHOLDER = "{query}"
+MAX_QUERY = 200
 
 
 def current_platform() -> Platform:
@@ -43,6 +46,7 @@ class SiteSpec:
     key: str
     url: str
     aliases: tuple[str, ...]
+    search_url: str | None = None  # içinde tam olarak bir `{query}` yer tutucusu olmalı
 
 
 def _validate_url(url: str) -> str:
@@ -50,6 +54,23 @@ def _validate_url(url: str) -> str:
     if p.scheme not in ("http", "https") or not p.netloc:
         raise NotAllowedError(f"Allowlist'teki URL geçersiz: {url!r} (yalnızca http/https).")
     return url
+
+
+def _validate_search_template(key: str, template: str) -> str:
+    if template.count(QUERY_PLACEHOLDER) != 1:
+        raise NotAllowedError(
+            f"'{key}' için search_url tam olarak bir {QUERY_PLACEHOLDER} içermeli: {template!r}"
+        )
+    _validate_url(template.replace(QUERY_PLACEHOLDER, "x"))
+    return template
+
+
+def build_search_url(template: str, query: str) -> str:
+    """Şablondaki yer tutucuyu URL-encode edilmiş sorguyla doldurur; şablonun kendisi değişmez."""
+    q = " ".join(query.split())[:MAX_QUERY]
+    if not q:
+        raise NotAllowedError("Arama sorgusu boş olamaz.")
+    return _validate_url(template.replace(QUERY_PLACEHOLDER, quote_plus(q)))
 
 
 class AllowlistLauncher:
@@ -71,6 +92,8 @@ class AllowlistLauncher:
         self._which = which
         for s in sites.values():
             _validate_url(s.url)
+            if s.search_url is not None:
+                _validate_search_template(s.key, s.search_url)
 
     @staticmethod
     def _default_spawn(argv: Sequence[str]) -> None:
@@ -88,6 +111,9 @@ class AllowlistLauncher:
 
     def site_aliases(self) -> dict[str, tuple[str, ...]]:
         return {k: v.aliases for k, v in self.sites.items()}
+
+    def searchable_sites(self) -> set[str]:
+        return {k for k, v in self.sites.items() if v.search_url is not None}
 
     def open_app(self, key: str) -> str:
         """Uygulamayı başlatır; başlatılan komutun adını döndürür."""
@@ -116,5 +142,20 @@ class AllowlistLauncher:
         url = _validate_url(spec.url)
         ok = self._open_url(url)
         if not ok:
+            raise AppNotFoundError("Tarayıcıya açma isteği iletilemedi (webbrowser False döndü).")
+        return url
+
+    def search_site(self, key: str, query: str) -> str:
+        """Allowlist'teki sitenin arama şablonuyla sonuç sayfasını açar; URL'yi döndürür."""
+        spec = self.sites.get(key)
+        if spec is None:
+            raise NotAllowedError(f"'{key}' izin verilen siteler arasında değil.")
+        if spec.search_url is None:
+            raise NotAllowedError(
+                f"'{key}' için arama tanımlı değil. Arama yapılabilen siteler: "
+                f"{', '.join(sorted(self.searchable_sites())) or '(yok)'}"
+            )
+        url = build_search_url(spec.search_url, query)
+        if not self._open_url(url):
             raise AppNotFoundError("Tarayıcıya açma isteği iletilemedi (webbrowser False döndü).")
         return url

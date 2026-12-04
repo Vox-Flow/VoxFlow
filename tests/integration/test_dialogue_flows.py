@@ -118,3 +118,34 @@ def test_app_missing_binary_is_error(interpreter, store) -> None:  # type: ignor
     r = a.handle_text("firefox aç")
     assert r.status == ActionStatus.ERROR and r.error_code == "E_APP_NOT_FOUND"
     assert store.list_history()[0].error_code == "E_APP_NOT_FOUND"
+
+
+# ---------------------------------------------------------------- search_site
+def test_search_opens_results_page(assistant, launcher) -> None:  # type: ignore[no-untyped-def]
+    r = assistant.handle_text("youtube'da sezen aksu gülümse ara")
+    assert r.status == ActionStatus.SUCCESS and r.intent == Intent.SEARCH_SITE
+    assert launcher.opened == [
+        "https://www.youtube.com/results?search_query=sezen+aksu+g%C3%BCl%C3%BCmse"
+    ]
+    assert "sezen aksu gülümse" in r.message
+
+
+def test_search_with_clarification(assistant, launcher) -> None:  # type: ignore[no-untyped-def]
+    r1 = assistant.handle_text("youtube'da ara")
+    assert r1.status == ActionStatus.NEEDS_CLARIFICATION and "arayayım" in r1.message
+    assert launcher.opened == []
+    r2 = assistant.handle_text("kedi videoları")
+    assert r2.status == ActionStatus.SUCCESS, r2
+    assert launcher.opened == ["https://www.youtube.com/results?search_query=kedi+videolar%C4%B1"]
+
+
+def test_search_on_site_without_template_is_error(assistant, launcher) -> None:  # type: ignore[no-untyped-def]
+    r = assistant.handle_text("vikipedi'de atatürk ara")
+    assert r.status == ActionStatus.ERROR and r.error_code == "E_NOT_ALLOWED"
+    assert launcher.opened == []
+
+
+def test_search_on_unknown_site_does_nothing(assistant, launcher) -> None:  # type: ignore[no-untyped-def]
+    r = assistant.handle_text("instagram'da kedi ara")
+    assert r.status == ActionStatus.NEEDS_CLARIFICATION
+    assert launcher.opened == []

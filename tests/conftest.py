@@ -23,8 +23,18 @@ APPS = {
     ),
 }
 SITES = {
-    "youtube": SiteSpec("youtube", "https://www.youtube.com", ("youtube", "yutup")),
-    "github": SiteSpec("github", "https://github.com", ("github",)),
+    "youtube": SiteSpec(
+        "youtube",
+        "https://www.youtube.com",
+        ("youtube", "yutup"),
+        search_url="https://www.youtube.com/results?search_query={query}",
+    ),
+    "github": SiteSpec(
+        "github",
+        "https://github.com",
+        ("github",),
+        search_url="https://github.com/search?q={query}",
+    ),
     "wikipedia": SiteSpec("wikipedia", "https://tr.wikipedia.org", ("wikipedia", "vikipedi")),
     "ekampus": SiteSpec("ekampus", "https://example.edu", ("e kampüs", "ekampüs", "okul sitesi")),
 }

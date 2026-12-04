@@ -38,6 +38,7 @@ class ActionDispatcher:
             Intent.CLEAR_HISTORY: self._clear_history,
             Intent.OPEN_APP: self._open_app,
             Intent.OPEN_WEBSITE: self._open_site,
+            Intent.SEARCH_SITE: self._search_site,
         }
 
     def execute(self, command: ValidatedCommand) -> ActionResult:
@@ -160,4 +161,15 @@ class ActionDispatcher:
             message=f"'{c.parameters['site']}' için tarayıcıya açma isteği gönderildi: {url} "
             "(sayfanın yüklenmesi internet bağlantısına bağlıdır).",
             data={"url": url},
+        )
+
+    def _search_site(self, c: ValidatedCommand) -> ActionResult:
+        query = str(c.parameters["query"])
+        url = self.launcher.search_site(str(c.parameters["site"]), query)
+        return ActionResult(
+            status=ActionStatus.SUCCESS,
+            intent=c.intent,
+            message=f"'{c.parameters['site']}' üzerinde “{query}” için arama sonuçları "
+            f"tarayıcıda açıldı: {url} (sayfanın yüklenmesi internet bağlantısına bağlıdır).",
+            data={"url": url, "query": query},
         )

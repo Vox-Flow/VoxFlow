@@ -80,6 +80,7 @@ COMMAND_EXAMPLES = (
     "Komut kayıtlarımı ekranda göster.",
     "Kayıtları temizle.",
     "Bundan vazgeçtim, iptal edelim.",
+    "Vikipedide Çanakkale Savaşı ara.",
 )
 
 
