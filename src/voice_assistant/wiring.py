@@ -123,7 +123,7 @@ def build_tts(cfg: AppConfig, warnings: list[str]) -> SpeechSynthesizer:
     if cfg.tts.provider == "pyttsx3":
         from voice_assistant.adapters.tts.pyttsx3_tts import Pyttsx3Synthesizer
 
-        tts = Pyttsx3Synthesizer()
+        tts = Pyttsx3Synthesizer(language=cfg.language)
         if not tts.is_available():
             warnings.append("pyttsx3 kullanılamıyor; sessiz fallback.")
             return ConsoleSynthesizer()
