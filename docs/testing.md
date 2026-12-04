@@ -41,12 +41,35 @@ Henüz ölçülmeyen: ASR WER (konuşmacı-ayrık küme), uçtan uca sesli işle
 |---|---|---|---|
 | `--text` / `chat` akışları | ✅ Melike, 2026-10-19 | – | – |
 | ASR hazır değilken `listen` uyarısı | ✅ Melike, 2026-11-01 (E_ASR_UNAVAILABLE, çökme yok) | – | – |
-| `voxflow info` | ✅ Melike, 2026-10-19 | – | – |
+| `voxflow --help` | – | ✅ Helin, 2026-11-27 (Win 11; Türkçe karakterler bozulmadan çıktı) | – |
+| `voxflow info` | ✅ Melike, 2026-10-19 | ✅ Helin, 2026-11-27 (Win 11; `platform: windows`, Türkçe çıktı bozulmadı) | – |
+| `voxflow devices` | – | ✘ Helin, 2026-11-27: **komut yok** (`invalid choice`); mevcut komutlar chat, listen, info, record, verify | – |
 | Uygulama açma (gerçek) | – | – | – |
 | Site açma (gerçek tarayıcı) | – | – | – |
-| `listen` mikrofon kaydı | ✅ Melike, 2026-11-01 (dahili mikrofon, PipeWire; loopback ile sentetik sinyal de doğrulandı) | – | – |
-| faster-whisper transkripsiyon | ✅ Melike, 2026-11-01 (small+prompt, CPU; rapor: `experiments/reports/2026-11-01_asr_whisper_base_vs_small_smoke.md`) | – | – |
+| `record` (veri toplama) | – | ✅ Helin, 2026-11-28: sanal kablo sürücüsü kapatılıp varsayılan giriş Realtek olunca 1 kayıt alındı (rms ≈ 0,006) ve manifest yazıldı. 2026-11-27'de sanal kablo varsayılanken **tamamlanamamıştı** (sessizlik, aşağıya bkz.). Not: `--count` yok, `--limit` ve `--speaker spk_NN`, `--split` gerekir | – |
+| `listen` mikrofon kaydı | ✅ Melike, 2026-11-01 (dahili mikrofon, PipeWire; loopback ile sentetik sinyal de doğrulandı) | ✅ Helin, 2026-11-28: Realtek, Enter-Enter-çık akışı, 5,9 sn kayıt, çökme yok, çıkış kodu 0, Türkçe çıktı bozulmadı. 2026-11-27'de sanal kablo yüzünden doğrulanamamıştı | – |
+| faster-whisper transkripsiyon | ✅ Melike, 2026-11-01 (small+prompt, CPU; rapor: `experiments/reports/2026-11-01_asr_whisper_base_vs_small_smoke.md`) | ✅ Helin, 2026-11-28: `listen` ile gerçek mikrofon, `base`, CPU, 0,79 sn; "Saat kaç" doğru tanındı ama sonuna uydurma "Saat altuz." eklendi. **Tek deneme, duman testi; ölçüm değil.** Toplu WER: `experiments/reports/2026-11-28_asr_baseline_base.md` (FLEURS, CPU) | – |
 "–" = henüz denenmedi. CI (GitHub Actions) üç OS'te yalnızca pytest/ruff/CLI duman testini koşar.
+
+### Windows denemesi (2026-11-27, Helin)
+Ortam: Windows 11 Pro, Python 3.12, sounddevice 0.5.6, MME/WASAPI/WDM-KS sürücüleri.
+| Kontrol | Sonuç |
+|---|---|
+| Mikrofon gizlilik izni (kayıt defteri) | ✅ `Allow` |
+| `sounddevice` cihaz listesi | ✅ 29 giriş/çıkış aygıtı listelendi |
+| Realtek mikrofon (MME), 16 kHz mono, 2 sn, bellekte | ✅ rms 0,006–0,008 (oda sesi) |
+| Realtek mikrofon (WASAPI, 16 kHz) | ✘ `PortAudioError: Invalid sample rate [-9997]` |
+| Varsayılan giriş (`Line 1 (Virtual Audio Cable)`) | ✘ **sessizlik**: rms 0,00001, tepe 0,0000 |
+| Microsoft Sound Mapper (Windows varsayılanını izler) | ✘ aynı sessizlik |
+| Türkçe karakterli çıktı (`--help`, `info`) | ✅ `PYTHONUTF8` ayarlanmadan bozulma yok |
+
+**Bulgu 1 — cihaz seçilemiyor:** `SounddeviceCapture` `InputStream`'i cihaz vermeden açar, yani Windows'un varsayılan giriş cihazını kullanır. Bu makinede varsayılan sanal bir ses kablosu olduğu için `record` ve `listen` **sessizlik kaydeder**; hata vermez, kullanıcıya "çalıştı" gibi görünür. Varsayılanı Realtek'e çevirme denemesi (Ayarlar ve `mmsys.cpl`) bu makinede uygulanmadı; neden belirlenemedi (sanal kablo yazılımı varsayılanı geri almış olabilir).
+**Bulgu 1 çözümü (2026-11-28, yalnızca bu makine):** "Virtual Audio Cable" sürücüsü Aygıt Yöneticisi'nden devre dışı bırakıldı (yönetici yetkisiyle); varsayılan giriş Realtek'e döndü ve `record`/`listen` çalıştı. Bu bir ortam çözümü; uygulama hâlâ cihaz seçmiyor, varsayılan giriş sanal kablo olan herkes aynı sessizliği alır.
+**Bulgu 2 — sessizlik uyarısı:** `listen` yolunda RMS<1e-4 uyarısı Linux'ta birim testle doğrulanmıştı. Windows'ta sessiz girişle gerçek akışta **görülmedi** (2026-11-27'deki koşuda uyarı çıktığına dair kayıt yok; 2026-11-28'de giriş sessiz olmadığı için tetiklenmedi, yeniden denenmedi).
+**Bulgu 3 — komut/dokümantasyon farkı:** `voxflow devices` yok, `record --count` yok. Cihaz listesi için şimdilik `python -c "import sounddevice as sd; print(sd.query_devices())"`.
+**Bulgu 4 — WASAPI:** 16 kHz paylaşımlı kipte reddediliyor; uygulama WASAPI seçerse yeniden örnekleme gerekir (şu an MME varsayılan).
+`voxflow devices` (PR #64) bu tabloda **henüz doğrulanmış sayılmaz**: `--device` indeksle denendi ve çalışıyor, ad parçasıyla seçim Windows'ta aynı mikrofon her host API'de ayrı listelendiği için çoklu eşleşme veriyor; ayrıntı #64 yorumunda. Merge olunca satırı güncelleyin.
+Önerilen ayrı issue'lar (düzeltilmedi): (a) `--device` seçeneği ve cihaz listesi komutu, (b) sessiz kayıt tespiti ve uyarısı, (c) WASAPI örnekleme hızı.
 
 ### CI'nın yakaladığı platform hatası (2026-10-19)
 Windows runner'da `UnicodeEncodeError: 'charmap' codec can't encode character 'ğ'`: Windows konsolu cp1252 kullanıyor. Çözüm: `cli.main` başında stdout/stderr UTF-8'e `reconfigure` edilir; CI'da `PYTHONUTF8=1`. Linux/macOS etkilenmedi.
