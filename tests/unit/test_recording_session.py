@@ -203,3 +203,12 @@ def test_generated_manifest_passes_project_validator(tmp_path: Path) -> None:
     rep = validate([train.manifest_path, test.manifest_path], check_files=True)
     assert rep.ok, rep.errors
     assert rep.n == 2 and rep.per_split == {"train": 1, "test": 1}
+
+
+def test_load_sentences_accepts_other_id_prefixes(tmp_path: Path) -> None:
+    """Kimlik ön eki liste başına değişir: C = #17 listesi, V = nlu_test_v2."""
+    p = tmp_path / "liste.md"
+    p.write_text("# başlık\n\n- V001: görevleri listele\n- V002: not al\n", encoding="utf-8")
+    s = load_sentences(p)
+    assert [x.id for x in s] == ["V001", "V002"]
+    assert s[0].text == "görevleri listele"
