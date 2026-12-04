@@ -46,6 +46,13 @@ def _parser() -> argparse.ArgumentParser:
     lis.add_argument(
         "--device", default=None, help="giriş aygıtı: indeks ya da ad parçası (voxflow devices)"
     )
+    lis.add_argument(
+        "--audio-file",
+        type=Path,
+        action="append",
+        default=None,
+        help="mikrofon yerine WAV dosyası (16 kHz mono); birden çok verilebilir",
+    )
     sub.add_parser("info", help="ortam ve adaptör durumu")
     sub.add_parser("devices", help="mikrofon (giriş) aygıtlarını listele")
 
@@ -101,6 +108,59 @@ def run_chat(container, presenter: ConsolePresenter) -> int:  # type: ignore[no-
         presenter.show(container.assistant.handle_text(line))
     presenter.status("görüşürüz")
     return 0
+
+
+def run_audio_files(container, presenter: ConsolePresenter, paths) -> int:  # type: ignore[no-untyped-def]
+    """Hazır WAV dosyalarını mikrofon yerine zincire verir.
+
+    Mikrofonsuz makinede, CI'da ve ölçüm koşularında aynı yolu tekrarlanabilir
+    biçimde çalıştırmak için: ses → ASR → niyet → eylem. `listen` ile aynı
+    kodu kullanır, yalnızca ses kaynağı farklıdır.
+    """
+    from voice_assistant.adapters.audio.wav_file import load_wav
+
+    rec = container.recognizer
+    if not rec.is_available():
+        presenter.show(
+            ActionResult(
+                status=ActionStatus.ERROR,
+                message=f"ASR hazır değil ({rec.name}). Bkz. docs/setup.md",
+                error_code="E_ASR_UNAVAILABLE",
+            )
+        )
+        return 1
+    rc = 0
+    for path in paths:
+        presenter.status(f"çözümleniyor: {path}")
+        try:
+            clip = load_wav(path)
+        except VoxFlowError as exc:
+            presenter.show(
+                ActionResult(status=ActionStatus.ERROR, message=exc.message, error_code=exc.code)
+            )
+            rc = 1
+            continue
+        transcript = rec.transcribe(clip)
+        print(f"[metin] {transcript.text}")
+        if not transcript.text.strip():
+            # Sahte ASR her zaman boş döner; kullanıcı gerçek modeli kullandığını
+            # sanıp "konuşma algılanamadı" mesajını yanlış yorumlamasın.
+            ek = (
+                f" Etkin ASR: {rec.name}. config/app.json içinde asr.provider "
+                '"faster_whisper" olmalı.'
+                if "mock" in rec.name
+                else ""
+            )
+            presenter.show(
+                ActionResult(status=ActionStatus.UNKNOWN, message="Konuşma algılanamadı." + ek)
+            )
+            rc = 1
+            continue
+        result = container.assistant.handle_text(transcript.text)
+        presenter.show(result)
+        if result.status == ActionStatus.ERROR:
+            rc = 1
+    return rc
 
 
 def run_listen(container, presenter: ConsolePresenter, device: str | None = None) -> int:  # type: ignore[no-untyped-def]
@@ -413,6 +473,8 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "chat" or args.command is None:
             return run_chat(container, presenter)
         if args.command == "listen":
+            if getattr(args, "audio_file", None):
+                return run_audio_files(container, presenter, args.audio_file)
             return run_listen(container, presenter, getattr(args, "device", None))
         if args.command == "info":
             return run_info(container, presenter)

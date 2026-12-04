@@ -22,7 +22,8 @@ from pathlib import Path
 
 from voice_assistant.domain.errors import StoreError, ValidationError
 
-SENTENCE_RE = re.compile(r"^-\s*(?P<id>C\d{3})\s*:\s*(?P<text>.+?)\s*$")
+# Kimlik ön eki liste başına değişir: C = #17 protokol listesi, V = nlu_test_v2.
+SENTENCE_RE = re.compile(r"^-\s*(?P<id>[A-Z]\d{3})\s*:\s*(?P<text>.+?)\s*$")
 SPEAKER_RE = re.compile(r"^spk_\d{2,3}$")
 SESSION_RE = re.compile(r"^s\d{2}$")
 CLIP_LEVEL = 0.99
