@@ -21,7 +21,14 @@ Amaç: "sesli komut → doğru işlem" başarısını **üç ayrı katmanda** ö
   Raporda verilecek sayı budur (2026-11-27 ölçümü: niyet doğruluğu 0,722).
 
 Her iki satırda beklenen niyet, slot ve bağlam vardır.
-- Ses kümesi: `datasets/manifests/asr_test.jsonl` (git dışı), konuşmacı-ayrık. Her ses kaydı bir metin örneğine `nlu_ref_id` ile bağlanır; böylece aynı cümle hem ASR hem NLU hem işlem katmanında ölçülür.
+- **ASR kümesi:** `datasets/manifests/asr_{train,val,test}_real.jsonl` (git dışı), FLEURS
+  Türkçe. Konuşmacı-ayrıklık **veriden doğrulanamaz** (kaynak kimlik yayımlamıyor);
+  doğrulanan şey cümle ayrıklığıdır. Ayrıntı: `docs/dataset_protocol.md`.
+- **Sesli uçtan uca kümesi:** `datasets/manifests/asr_spk_01_real.jsonl` — `nlu_test_v2`
+  cümlelerinin seslendirilmiş hâli (`docs/recording_sentences_v2_tr.md`). Kimlikler
+  `V001 ↔ nlu_v2_001` olarak eşleşir; böylece aynı cümle hem ASR hem NLU hem işlem
+  katmanında ölçülür. FLEURS bu ölçüm için kullanılamaz: haber cümleleridir ve NLU
+  altın etiketi yoktur.
 - Beklenen işlem, niyetten türetilir: create_task → `store.add_task(title, date)`, open_app → `launcher.open_app(key)`, clear_history → onay turu + `store.clear_history()`, unsupported/unknown → **hiçbir** fonksiyon çağrılmaz, cancel → bekleyen işlem temizlenir.
 
 ## İki koşu modu
