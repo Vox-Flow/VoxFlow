@@ -3,6 +3,12 @@ import pytest
 from voice_assistant.domain.dialogue import DialogueState, PendingAction, PendingConfirmation
 from voice_assistant.domain.schemas import Intent
 
+SEARCH = Intent.SEARCH_SITE
+
+
+def S(site: str, query: str) -> dict[str, str]:
+    return {"site": site, "query": query}
+
 
 @pytest.mark.parametrize(
     "text, intent, params",
@@ -38,6 +44,42 @@ from voice_assistant.domain.schemas import Intent
         ("github sitesini aç", Intent.OPEN_WEBSITE, {"site": "github"}),
         ("vikipedi sayfasını aç", Intent.OPEN_WEBSITE, {"site": "wikipedia"}),
         ("okul sitesini aç", Intent.OPEN_WEBSITE, {"site": "ekampus"}),
+        (
+            "youtube'da sezen aksu gülümse ara",
+            Intent.SEARCH_SITE,
+            {"site": "youtube", "query": "sezen aksu gülümse"},
+        ),
+        (
+            "sezen aksu'yu youtube'da ara",
+            Intent.SEARCH_SITE,
+            {"site": "youtube", "query": "sezen aksu"},
+        ),
+        (
+            "kedi videoları youtube'da aç",
+            Intent.SEARCH_SITE,
+            {"site": "youtube", "query": "kedi videoları"},
+        ),
+        (
+            "youtube'da ara: kedi videoları",
+            Intent.SEARCH_SITE,
+            {"site": "youtube", "query": "kedi videoları"},
+        ),
+        ("yutup'ta tarkan bul", SEARCH, S("youtube", "tarkan")),
+        (
+            "github'da voxflow aratır mısın",
+            Intent.SEARCH_SITE,
+            {"site": "github", "query": "voxflow"},
+        ),
+        (
+            "vikipedi'de atatürk'ü arat",
+            Intent.SEARCH_SITE,
+            {"site": "wikipedia", "query": "atatürk"},
+        ),
+        (
+            "youtube da hava durumu ara",
+            Intent.SEARCH_SITE,
+            {"site": "youtube", "query": "hava durumu"},
+        ),
         ("vazgeçtim", Intent.CANCEL, {}),
         ("iptal et", Intent.CANCEL, {}),
         ("görevi sil", Intent.UNSUPPORTED, {"requested": "görev silme"}),
@@ -187,3 +229,21 @@ def test_within_one_edit():
     assert within_one_edit("listeele", "listele")
     assert within_one_edit("abc", "abc")
     assert within_one_edit("abc", "xyz") is False
+
+
+def test_search_without_query_asks(interpreter):  # type: ignore[no-untyped-def]
+    r = interpreter.interpret("youtube'da ara", DialogueState())
+    assert r.intent == Intent.SEARCH_SITE and r.parameters == {"site": "youtube"}
+    assert r.needs_clarification and r.clarification_question == "Ne arayayım?"
+
+
+def test_search_on_unknown_site_is_clarification(interpreter):  # type: ignore[no-untyped-def]
+    r = interpreter.interpret("instagram'da kedi ara", DialogueState())
+    assert r.intent == Intent.SEARCH_SITE
+    assert "site" not in r.parameters and r.parameters["requested_site"] == "instagram"
+    assert r.needs_clarification
+
+
+def test_plain_open_is_not_search(interpreter):  # type: ignore[no-untyped-def]
+    r = interpreter.interpret("youtube'u aç", DialogueState())
+    assert r.intent == Intent.OPEN_WEBSITE and r.parameters == {"site": "youtube"}

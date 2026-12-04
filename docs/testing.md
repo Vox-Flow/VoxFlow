@@ -13,7 +13,7 @@ uv venv .venv && uv pip install -e '.[dev]'
 - `tests/unit/test_rule_based_nlu.py` — niyet/slot çıkarımı, bağlam (bekleyen başlık, onay), prompt-injection metni = düz metin.
 - `tests/unit/test_validator.py` — allowlist, bilinmeyen anahtar atma, tarih, onay.
 - `tests/unit/test_json_store.py` — atomik yazım, bozuk dosya, yedek, silme API'si yok.
-- `tests/unit/test_launcher.py` — sabit argv, eksik ikili, platform komutu yok, geçersiz URL şeması.
+- `tests/unit/test_launcher.py` — sabit argv, eksik ikili, platform komutu yok, geçersiz URL şeması, arama şablonu doğrulama ve sorgu kaçırma (search_site).
 - `tests/integration/test_dialogue_flows.py` — **Faz 1 kabul akışları**: görev ekle→ad sor→kaydet; görev ekle→vazgeçtim→kayıt yok; geçmiş sil→onay; app/site mock.
 - `tests/integration/test_cli.py` — `--text` modu gerçek `JsonStore` ile; `Popen`/`webbrowser.open` monkeypatch.
 
@@ -35,6 +35,7 @@ Ayrıntı: `docs/evaluation_protocol.md`. Üç ayrı ölçüm: ASR (WER/CER), NL
 | 2026-11-25 | Kural / Qwen 3B / Qwen 1.5B / hibrit karşılaştırması (n=66): kural 1,000 · hibrit 0,985 · 3B 0,803 · 1.5B 0,727 | `experiments/reports/2026-11-25_nlu_provider_comparison.md` |
 | 2026-11-25 | Hibrit yönlendirme düzeltmesi sonrası (#37): hibrit **1,000**, LLM çağrısı 4→3, gecikme 473→372 ms | ayrı rapor yok; PR #37 açıklamasındaki koşu çıktısı |
 | 2026-11-27 | **Tutulmuş küme** (nlu_test_v2, n=36): kurallı niyet doğruluğu **0,722**, makro-F1 0,720, slot EM 0,694 | `experiments/reports/2026-11-27_nlu_holdout_v2.md` |
+| 2026-12-04 | search_site eklendi, tutulmuş küme n=46: kurallı niyet doğruluğu **0,783**, makro-F1 0,742, slot EM 0,739 (yeni 10 örnekte niyet 10/10, slot 9/10) | `experiments/reports/2026-12-04_nlu_holdout_v2_search.md` |
 
 **Sayıları okurken:** `nlu_dev_v1` artık bir **geliştirme** kümesidir — hataları kuralları düzeltmek
 için kullanıldı, oradaki 1,000 genelleme başarımı değildir. Raporda kullanılacak sayı tutulmuş

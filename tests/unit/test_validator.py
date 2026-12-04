@@ -6,6 +6,37 @@ def v() -> CommandValidator:
     return CommandValidator({"firefox"}, {"youtube"})
 
 
+def test_search_requires_site_and_query() -> None:
+    out = v().validate(IntentResult(intent=Intent.SEARCH_SITE, parameters={"site": "youtube"}))
+    assert not out.ok and out.missing_parameter == "query" and "arayayım" in (out.question or "")
+    out = v().validate(IntentResult(intent=Intent.SEARCH_SITE, parameters={"query": "kedi"}))
+    assert not out.ok and out.missing_parameter == "site"
+
+
+def test_search_site_must_be_allowlisted() -> None:
+    out = v().validate(
+        IntentResult(intent=Intent.SEARCH_SITE, parameters={"site": "instagram", "query": "kedi"})
+    )
+    assert out.error and "izin verilen siteler" in out.error
+
+
+def test_search_query_length_and_unknown_keys() -> None:
+    out = v().validate(
+        IntentResult(
+            intent=Intent.SEARCH_SITE,
+            parameters={"site": "youtube", "query": "x" * 201, "url": "https://evil"},
+        )
+    )
+    assert out.error and "200" in out.error
+    out = v().validate(
+        IntentResult(
+            intent=Intent.SEARCH_SITE,
+            parameters={"site": "youtube", "query": "kedi", "url": "https://evil"},
+        )
+    )
+    assert out.ok and set(out.command.parameters) == {"site", "query"}
+
+
 def test_unknown_keys_are_dropped() -> None:
     ir = IntentResult(
         intent=Intent.CREATE_TASK, parameters={"title": "x", "shell": "rm -rf /", "path": "/etc"}

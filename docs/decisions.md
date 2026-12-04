@@ -116,3 +116,23 @@ Her karar: bağlam, alternatifler, karar, etkiler, geri dönüş planı. Tarihle
 - **Etkiler:** Alan uyuşmazlığı büyüdü. FLEURS haber/ansiklopedi cümleleridir (ortalama
   12,6 saniye); bizim alanımız 1–3 saniyelik kısa komutlardır. Uyarlama "Türkçe konuşma"
   yönünde iyileştirir, "komut alanı" yönünde değil. Bu sınırlılık rapora yazılacaktır.
+
+## ADR-012 — Niyet kataloğuna `search_site` eklendi; ilk sonucu seçme kapsam dışı (2026-12-04)
+- **Bağlam:** Demoda "YouTube'da X ara / Google'da X arat" istendi. `open_website` yalnızca
+  allowlist'teki sabit URL'yi açıyordu; arama metni taşıyan slot yoktu.
+- **Alternatifler:** (a) Sonuç sayfasını açmak: site allowlist'te kalır, sorgu `search_url`
+  şablonuna URL-encode edilerek girer. (b) İlk videoyu/sayfayı doğrudan açmak: yt-dlp ya da
+  YouTube Data API gerekir; kodun kendisi üçüncü tarafa HTTP çağrısı yapar ve dönen veriye
+  göre davranır (yeni saldırı yüzeyi, bulut/kota bağımlılığı, kırılgan kazıma). (c) Hiçbiri.
+- **Karar:** **(a).** Ekip onayı 2026-12-04. Yeni niyet `search_site`, slotlar `site`
+  (allowlist anahtarı) ve `query` (≤200 karakter, `quote_plus`). `config/sites.json`'da
+  isteğe bağlı `search_url` alanı tam olarak bir `{query}` yer tutucusu içerir; başlangıçta
+  doğrulanır. Şablonu olmayan sitede arama `E_NOT_ALLOWED` ile reddedilir. (b) rapora
+  "ileriki çalışma" olarak yazılır.
+- **Güvenlik:** B.2 korunur: kullanıcı metni URL'nin yalnızca sorgu değerine, kaçırılmış
+  olarak girer; şema/host değişmez (`tests/unit/test_launcher.py`). Kurallı NLU'da arama
+  kalıbı `unsupported` kalıplarından önce denenir ("google'da hava durumu ara" meşru
+  aramadır); sonuç her durumda yalnızca allowlist'teki sitenin arama sayfasıdır.
+- **Ölçüm etkisi:** `nlu_test_v2` 36 → 46 örnek (nlu_v2_037–046, search_site). 27 Kasım
+  ölçümü (0,722) ilk 36 satıra (@dad0f85) aittir; yeniden ölçüm gerekir. Kural geliştirme
+  örnekleri ayrı tutuldu: `datasets/manifests/nlu_search_dev_v1.jsonl`.

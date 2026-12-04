@@ -22,12 +22,15 @@ from voice_assistant.services.dates import parse_iso_date
 
 MAX_TITLE = 300
 MAX_NOTE = 2000
+MAX_QUERY = 200
 
 CLARIFICATION_QUESTIONS: dict[tuple[Intent, str], str] = {
     (Intent.CREATE_TASK, "title"): "Görevin adı ne olsun?",
     (Intent.CREATE_NOTE, "content"): "Not içeriği ne olsun?",
     (Intent.OPEN_APP, "app"): "Hangi uygulamayı açayım?",
     (Intent.OPEN_WEBSITE, "site"): "Hangi siteyi açayım?",
+    (Intent.SEARCH_SITE, "site"): "Hangi sitede arayayım?",
+    (Intent.SEARCH_SITE, "query"): "Ne arayayım?",
 }
 
 
@@ -74,6 +77,11 @@ class CommandValidator:
         if "content" in params:
             if not isinstance(params["content"], str) or len(params["content"]) > MAX_NOTE:
                 return ValidationOutcome(error=f"Not en fazla {MAX_NOTE} karakter olmalı.")
+        if "query" in params:
+            if not isinstance(params["query"], str) or len(params["query"]) > MAX_QUERY:
+                return ValidationOutcome(
+                    error=f"Arama sorgusu en fazla {MAX_QUERY} karakter olmalı."
+                )
         if "date" in params:
             d = parse_iso_date(str(params["date"]))
             if d is None:

@@ -30,6 +30,8 @@ Görevin, Türkçe metni analiz edip niyet (intent) ve parametrelere göre JSON 
 NİYET KATALOĞU VE İZİNLİ PARAMETRELER:
 - open_app: Uygulama açar. Parametre: "app" (Zorunlu, izinli anahtarlar: {allowed_apps})
 - open_website: Site açar. Parametre: "site" (Zorunlu, izinli anahtarlar: {allowed_sites})
+- search_site: İzinli sitede arama yapar ("youtube'da X ara"). Parametreler: "site" (Zorunlu,
+  izinli anahtarlar: {allowed_sites}), "query" (Zorunlu; yalnızca aranacak metin)
 - create_note: Not alır. Parametre: "content" (Zorunlu, not içeriği metni)
 - create_task: Görev ekler. Parametre: "title" (Zorunlu), "date_text" (İsteğe bağlı ham ifade)
 - list_tasks: Görevleri listeler. Parametre: "date_text" (İsteğe bağlı tarih ifadesi)

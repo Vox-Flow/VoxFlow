@@ -18,7 +18,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 class Intent(StrEnum):
     """İlk sürüm niyet kataloğu.
 
-    Eylem niyetleri: open_app, open_website, create_note, create_task,
+    Eylem niyetleri: open_app, open_website, search_site, create_note, create_task,
     list_tasks, show_history, clear_history.
     Diyalog niyetleri (eylem değil): cancel, affirm, deny.
     Ret niyetleri: unknown (anlaşılamadı), unsupported (anlaşıldı ama izinli değil).
@@ -26,6 +26,7 @@ class Intent(StrEnum):
 
     OPEN_APP = "open_app"
     OPEN_WEBSITE = "open_website"
+    SEARCH_SITE = "search_site"
     CREATE_NOTE = "create_note"
     CREATE_TASK = "create_task"
     LIST_TASKS = "list_tasks"
@@ -42,6 +43,7 @@ ACTION_INTENTS: frozenset[Intent] = frozenset(
     {
         Intent.OPEN_APP,
         Intent.OPEN_WEBSITE,
+        Intent.SEARCH_SITE,
         Intent.CREATE_NOTE,
         Intent.CREATE_TASK,
         Intent.LIST_TASKS,
@@ -55,6 +57,7 @@ ACTION_INTENTS: frozenset[Intent] = frozenset(
 ALLOWED_PARAMETERS: dict[Intent, frozenset[str]] = {
     Intent.OPEN_APP: frozenset({"app"}),
     Intent.OPEN_WEBSITE: frozenset({"site"}),
+    Intent.SEARCH_SITE: frozenset({"site", "query"}),
     Intent.CREATE_NOTE: frozenset({"content"}),
     Intent.CREATE_TASK: frozenset({"title", "date"}),
     Intent.LIST_TASKS: frozenset({"date"}),
@@ -64,6 +67,7 @@ ALLOWED_PARAMETERS: dict[Intent, frozenset[str]] = {
 REQUIRED_PARAMETERS: dict[Intent, frozenset[str]] = {
     Intent.OPEN_APP: frozenset({"app"}),
     Intent.OPEN_WEBSITE: frozenset({"site"}),
+    Intent.SEARCH_SITE: frozenset({"site", "query"}),
     Intent.CREATE_NOTE: frozenset({"content"}),
     Intent.CREATE_TASK: frozenset({"title"}),
     Intent.LIST_TASKS: frozenset(),

@@ -37,10 +37,11 @@ Ayrıntılı kurulum, çevrimdışı mod ve ses/ASR seçenekleri: [`docs/setup.m
 | `geçmişi sil` → `evet`/`hayır` | clear_history | **onay zorunlu** |
 | `firefox aç`, `hesap makinesini aç` | open_app | yalnızca `config/apps.json` allowlist |
 | `youtube'u aç` | open_website | yalnızca `config/sites.json` allowlist; "yüklendi" denmez |
+| `youtube'da sezen aksu ara`, `kedi videoları youtube'da aç` | search_site | sitenin `search_url` şablonu; sorgu URL-encode, ≤200 karakter; sonuç sayfası açılır, video seçilmez |
 | `vazgeçtim`, `iptal et` | cancel | yalnızca bekleyen işlem iptal edilir |
 | `görevi sil`, `bilgisayarı kapat` | unsupported | desteklenmediği söylenir, izinli örnekler gösterilir |
 
-Bilinçli olarak **yok**: görev/not silme-düzenleme-tamamlama, serbest komut çalıştırma, keyfî URL, sürekli dinleme/wake word.
+Bilinçli olarak **yok**: görev/not silme-düzenleme-tamamlama, serbest komut çalıştırma, keyfî URL, arama sonucundan video/sayfa seçme, sürekli dinleme/wake word.
 
 ## Mimari (özet)
 `CLI → AudioCapture → SpeechRecognizer → IntentInterpreter → DialogueManager → CommandValidator → ActionDispatcher → JsonStore → Presenter`

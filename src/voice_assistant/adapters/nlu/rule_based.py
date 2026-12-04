@@ -14,7 +14,7 @@ from datetime import date
 from voice_assistant.domain.dialogue import DialogueState
 from voice_assistant.domain.schemas import Intent, IntentResult
 from voice_assistant.services.dates import find_date
-from voice_assistant.services.text_utils import normalize, within_one_edit
+from voice_assistant.services.text_utils import normalize, strip_suffix_apostrophe, within_one_edit
 
 CANCEL_WORDS = ("iptal", "vazgeç", "vazgeçtim", "boşver", "boş ver", "kapat şunu", "unut")
 AFFIRM_WORDS = ("evet", "onaylıyorum", "onayla", "tamam", "olur", "kesinlikle", "sil gitsin")
@@ -64,6 +64,18 @@ _OPEN_RE = re.compile(
     r"(?:aç|başlat|çalıştır|gir)(?:ar mısın|abilir misin|sana)?$"
 )
 _OPEN_PREFIX_RE = re.compile(r"^(?:aç|başlat)\s+(?P<target>.+)$")
+
+# Arama (search_site): sorgu yalnızca allowlist'teki sitenin `search_url` şablonuna girer.
+_LOC = r"['’]?\s?(?:da|de|ta|te|dan|den|tan|ten)"  # youtube'da, google'dan, youtube da
+_SEARCH_VERB = r"(?:ara|arat|bul|aratır mısın|arar mısın|bulur musun|aç|göster)"
+# "youtube'da sezen aksu ara", "google'dan melike zaman'ı arat"
+_SEARCH_SITE_FIRST_RE = re.compile(rf"^(?P<site>.+?){_LOC}\s+(?P<query>.+?)\s+{_SEARCH_VERB}$")
+# "sezen aksu'yu youtube'da ara", "kedi videoları youtube'da aç"
+_SEARCH_QUERY_FIRST_RE = re.compile(rf"^(?P<query>.+?)\s+(?P<site>\S+?){_LOC}\s+{_SEARCH_VERB}$")
+# "youtube'da ara: kedi videoları", "google'da arat sezen aksu"
+_SEARCH_PREFIX_RE = re.compile(rf"^(?P<site>.+?){_LOC}\s+(?:ara|arat|bul)\s*[:,]?\s+(?P<query>.+)$")
+# "youtube'da ara" → sorgu eksik, sorulur
+_SEARCH_NO_QUERY_RE = re.compile(rf"^(?P<site>.+?){_LOC}\s+(?:ara|arat|bul|arama yap)$")
 
 # ASR hata toleransı (#30): komut anahtar sözcüklerinde 1 harflik farka izin verilir.
 # Yalnızca `unknown` çıkan girdilerde ikinci geçişte uygulanır; böylece tam eşleşen girdilerin
@@ -154,6 +166,12 @@ class RuleBasedInterpreter:
             if filled is not None:
                 return filled
 
+        # Arama, desteklenmeyen kalıplardan önce: "google'da hava durumu ara" meşru bir aramadır;
+        # sonuç yalnızca allowlist'teki sitenin arama sayfasıdır.
+        searched = self._parse_search(t, raw)
+        if searched:
+            return searched
+
         for pattern, label in UNSUPPORTED_PATTERNS:
             if re.search(pattern, t):
                 return self._res(Intent.UNSUPPORTED, raw, params={"requested": label})
@@ -205,7 +223,13 @@ class RuleBasedInterpreter:
             needs_clarification=needs_clarification
             or question is not None
             and intent
-            in (Intent.CREATE_TASK, Intent.CREATE_NOTE, Intent.OPEN_APP, Intent.OPEN_WEBSITE),
+            in (
+                Intent.CREATE_TASK,
+                Intent.CREATE_NOTE,
+                Intent.OPEN_APP,
+                Intent.OPEN_WEBSITE,
+                Intent.SEARCH_SITE,
+            ),
             clarification_question=question,
             confidence=1.0 if intent not in (Intent.UNKNOWN,) else 0.0,
             provider=self.name,
@@ -233,6 +257,9 @@ class RuleBasedInterpreter:
             return self._res(pending.intent, raw, params=params)
         if pending.missing_parameter == "content":
             params["content"] = raw.strip()
+            return self._res(pending.intent, raw, params=params)
+        if pending.missing_parameter == "query":
+            params["query"] = raw.strip()
             return self._res(pending.intent, raw, params=params)
         if pending.missing_parameter in ("app", "site"):
             key = self._lookup(t, self._apps if pending.missing_parameter == "app" else self._sites)
@@ -303,6 +330,60 @@ class RuleBasedInterpreter:
                 needs_clarification=True,
             )
         return self._res(Intent.CREATE_NOTE, raw, params={"content": rest})
+
+    def _parse_search(self, t: str, raw: str) -> IntentResult | None:
+        """'<site>'da <sorgu> ara' kalıpları. Site allowlist'te değilse açıklama ister."""
+        m = _SEARCH_PREFIX_RE.match(t) or _SEARCH_SITE_FIRST_RE.match(t)
+        if m is None or self._lookup(m.group("site"), self._sites) is None:
+            first = m
+            m = _SEARCH_QUERY_FIRST_RE.match(t)
+            if m is None or self._lookup(m.group("site"), self._sites) is None:
+                m = _SEARCH_NO_QUERY_RE.match(t)
+                if m is None:
+                    if first is not None and " " not in first.group("site").strip():
+                        # "instagram'da kedi ara": arama anlaşıldı, site izinli değil
+                        return self._unknown_site_for_search(first.group("site").strip(), raw)
+                    return None
+                site = self._lookup(m.group("site"), self._sites)
+                if site is None:
+                    return None
+                return self._res(
+                    Intent.SEARCH_SITE,
+                    raw,
+                    params={"site": site},
+                    question="Ne arayayım?",
+                    needs_clarification=True,
+                )
+        site = self._lookup(m.group("site"), self._sites)
+        assert site is not None
+        query = self._clean_query(m.group("query"))
+        if not query:
+            return self._res(
+                Intent.SEARCH_SITE,
+                raw,
+                params={"site": site},
+                question="Ne arayayım?",
+                needs_clarification=True,
+            )
+        return self._res(Intent.SEARCH_SITE, raw, params={"site": site, "query": query})
+
+    def _unknown_site_for_search(self, requested: str, raw: str) -> IntentResult:
+        return self._res(
+            Intent.SEARCH_SITE,
+            raw,
+            params={"requested_site": requested},
+            question=f"'{requested}' izin verilen siteler arasında değil. "
+            + self._allowed_hint("site"),
+            needs_clarification=True,
+        )
+
+    @staticmethod
+    def _clean_query(query: str) -> str:
+        query = re.sub(r"^(?:bana|lütfen|bir|şu|şunu|bunu)\s+", "", query.strip(" ,:"))
+        tokens = query.split()
+        if tokens:
+            tokens[-1] = strip_suffix_apostrophe(tokens[-1])  # "melike zaman'ı" -> "melike zaman"
+        return " ".join(tok for tok in tokens if tok)
 
     def _parse_open(self, t: str, raw: str) -> IntentResult | None:
         m = _OPEN_RE.match(t) or _OPEN_PREFIX_RE.match(t)

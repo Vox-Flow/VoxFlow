@@ -1,9 +1,25 @@
 {
   "sites": {
-    "youtube": { "url": "https://www.youtube.com", "aliases": ["youtube", "yutup", "yutub"] },
-    "google": { "url": "https://www.google.com", "aliases": ["google", "gugıl"] },
-    "github": { "url": "https://github.com", "aliases": ["github", "githab"] },
-    "wikipedia": { "url": "https://tr.wikipedia.org", "aliases": ["wikipedia", "vikipedi"] },
+    "youtube": {
+      "url": "https://www.youtube.com",
+      "search_url": "https://www.youtube.com/results?search_query={query}",
+      "aliases": ["youtube", "yutup", "yutub"]
+    },
+    "google": {
+      "url": "https://www.google.com",
+      "search_url": "https://www.google.com/search?q={query}",
+      "aliases": ["google", "gugıl"]
+    },
+    "github": {
+      "url": "https://github.com",
+      "search_url": "https://github.com/search?q={query}",
+      "aliases": ["github", "githab"]
+    },
+    "wikipedia": {
+      "url": "https://tr.wikipedia.org",
+      "search_url": "https://tr.wikipedia.org/w/index.php?search={query}",
+      "aliases": ["wikipedia", "vikipedi"]
+    },
     "ekampus": { "url": "https://example.edu", "aliases": ["e kampüs", "ekampüs", "okul sitesi"] }
   }
 }

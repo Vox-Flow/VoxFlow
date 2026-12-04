@@ -24,7 +24,7 @@ from voice_assistant.services.validator import CommandValidator
 
 UNSUPPORTED_HINT = (
     "Yapabildiklerim: görev ekle, not al, görevleri listele, geçmişi göster/sil, "
-    "izinli uygulama veya siteyi aç."
+    "izinli uygulama veya siteyi aç, izinli sitede ara."
 )
 
 
@@ -137,7 +137,8 @@ class DialogueManager:
                 )
             )
         if outcome.missing_parameter:
-            kept = {k: v for k, v in ir.parameters.items() if k in ("date",)}
+            # date ve allowlist'ten geçmiş site korunur; serbest metin korunmaz.
+            kept = {k: v for k, v in ir.parameters.items() if k in ("date", "site")}
             state.pending_action = PendingAction(
                 intent=intent,
                 parameters={

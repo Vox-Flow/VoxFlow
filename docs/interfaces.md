@@ -24,6 +24,7 @@ Tüm adaptörler (gerçek, kurallı, mock) aynı Protocol'ü uygular. Kaynak: `s
 |---|---|---|---|
 | open_app | app | app | – |
 | open_website | site | site | – |
+| search_site | site, query | site, query | – (yalnızca `search_url` tanımlı sitelerde) |
 | create_note | content | content | – |
 | create_task | title, date | title | – |
 | list_tasks | date | – | – |

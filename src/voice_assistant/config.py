@@ -117,5 +117,13 @@ def load_sites(path: Path | None = None, config_dir: Path = CONFIG_DIR) -> dict[
     for key, spec in sites.items():
         if not isinstance(spec, dict) or not isinstance(spec.get("url"), str):
             raise ConfigError(f"{p}: '{key}' için 'url' zorunlu.")
-        out[key] = SiteSpec(key=key, url=spec["url"], aliases=tuple(spec.get("aliases", [key])))
+        search_url = spec.get("search_url")
+        if search_url is not None and not isinstance(search_url, str):
+            raise ConfigError(f"{p}: '{key}.search_url' metin olmalı.")
+        out[key] = SiteSpec(
+            key=key,
+            url=spec["url"],
+            aliases=tuple(spec.get("aliases", [key])),
+            search_url=search_url,
+        )
     return out

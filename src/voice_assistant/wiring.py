@@ -70,6 +70,7 @@ COMMAND_HINTS = (
     "görevleri listele",
     "geçmişi göster",
     "geçmişi sil",
+    "youtube'da ara",
     "vazgeçtim",
     "iptal et",
     "evet",
