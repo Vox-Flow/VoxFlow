@@ -158,3 +158,56 @@ def test_cli_rejects_unknown_ui(tmp_path, capsys) -> None:  # type: ignore[no-un
     with pytest.raises(SystemExit) as exc:
         cli.main(["--data-dir", str(tmp_path), "--ui", "html", "info"])
     assert exc.value.code == 2
+
+
+def test_listen_audio_file_runs_full_chain(tmp_path, monkeypatch, capsys):  # type: ignore[no-untyped-def]
+    """--audio-file mikrofon olmadan ses → metin → niyet → eylem zincirini koşar."""
+    sf = pytest.importorskip("soundfile")
+    np = pytest.importorskip("numpy")
+
+    wav = tmp_path / "komut.wav"
+    sf.write(str(wav), np.zeros(16000, dtype="float32"), 16000, subtype="PCM_16")
+
+    from voice_assistant.adapters.asr.mock import MockRecognizer
+
+    monkeypatch.setattr(
+        "voice_assistant.wiring.build_recognizer",
+        lambda *a, **k: MockRecognizer("görevleri listele"),
+    )
+    rc = cli.main(["--data-dir", str(tmp_path / "veri"), "listen", "--audio-file", str(wav)])
+    out = capsys.readouterr().out
+    assert rc == 0
+    assert "görevleri listele" in out
+
+
+def test_listen_audio_file_reports_mock_asr_on_empty_text(tmp_path, monkeypatch, capsys):  # type: ignore[no-untyped-def]
+    """Boş metin gelince sahte ASR kullanıldığı söylenmeli; sessiz şaşkınlık olmasın."""
+    sf = pytest.importorskip("soundfile")
+    np = pytest.importorskip("numpy")
+
+    wav = tmp_path / "bos.wav"
+    sf.write(str(wav), np.zeros(16000, dtype="float32"), 16000, subtype="PCM_16")
+
+    from voice_assistant.adapters.asr.mock import MockRecognizer
+
+    monkeypatch.setattr(
+        "voice_assistant.wiring.build_recognizer", lambda *a, **k: MockRecognizer("")
+    )
+    rc = cli.main(["--data-dir", str(tmp_path / "veri"), "listen", "--audio-file", str(wav)])
+    out = capsys.readouterr().out
+    assert rc == 1
+    assert "mock" in out
+
+
+def test_listen_audio_file_missing_file_is_clean_error(tmp_path, monkeypatch, capsys):  # type: ignore[no-untyped-def]
+    from voice_assistant.adapters.asr.mock import MockRecognizer
+
+    monkeypatch.setattr(
+        "voice_assistant.wiring.build_recognizer", lambda *a, **k: MockRecognizer("x")
+    )
+    rc = cli.main(
+        ["--data-dir", str(tmp_path / "veri"), "listen", "--audio-file", str(tmp_path / "yok.wav")]
+    )
+    out = capsys.readouterr().out
+    assert rc == 1
+    assert "E_AUDIO" in out
