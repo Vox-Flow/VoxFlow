@@ -1,5 +1,9 @@
 # Deney: Uçtan uca işlem başarı oranı — referans metin, nlu_dev_v1
 
+> **BAYAT — kullanmayın.** Buradaki 0,9394 değeri #21, #37 ve #38 numaralı kural
+> düzeltmelerinden **önceki** koda aittir. Aynı küme güncel kodla 1,000
+> vermektedir. Güncel ölçüm: `2026-12-04_e2e_reference_text_v2.md`.
+
 | Alan | Değer |
 |---|---|
 | Tarih | 2026-11-01 |
