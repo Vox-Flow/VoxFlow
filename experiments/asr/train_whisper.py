@@ -69,6 +69,35 @@ def dry_run(cfg: dict, cfg_path: Path) -> int:  # type: ignore[type-arg]
     return 0 if rep.ok else 1
 
 
+def make_collator(processor, decoder_start_token_id: int):  # type: ignore[no-untyped-def]
+    """Toplu örnekleri modelin beklediği biçime getirir.
+
+    Kritik ayrıntı — `decoder_start_token_id`, `bos_token_id` DEĞİLDİR:
+    Whisper'da `bos_token_id` 50257 (`<|endoftext|>`), çözücünün başlangıç
+    belirteci ise 50258 (`<|startoftranscript|>`). Tokenizer etiketleri 50258
+    ile başlatır; model ise `shift_tokens_right` ile başa bir 50258 daha ekler.
+    Bu belirteç etiketlerden **atılmazsa** çözücü girdisi iki kez başlar ve
+    model özel ön ek belirteçlerini içerikmiş gibi tahmin etmeye zorlanır —
+    kayıp şişer, uyarlama tabandan kötü çıkar (#63 koşusunda başlangıç kaybı
+    6,38 ölçülmüştü).
+    """
+
+    def collate(feats):  # type: ignore[no-untyped-def]
+        inp = processor.feature_extractor.pad(
+            [{"input_features": f["input_features"]} for f in feats], return_tensors="pt"
+        )
+        lab = processor.tokenizer.pad(
+            [{"input_ids": f["labels"]} for f in feats], return_tensors="pt"
+        )
+        labels = lab["input_ids"].masked_fill(lab.attention_mask.ne(1), -100)
+        if (labels[:, 0] == decoder_start_token_id).all():
+            labels = labels[:, 1:]
+        inp["labels"] = labels
+        return inp
+
+    return collate
+
+
 def train(cfg: dict, cfg_path: Path, output: Path) -> int:  # type: ignore[type-arg]
     try:
         import torch
@@ -106,7 +135,7 @@ def train(cfg: dict, cfg_path: Path, output: Path) -> int:  # type: ignore[type-
     model.generation_config.task = "transcribe"
     model.generation_config.forced_decoder_ids = None
     if t.get("gradient_checkpointing"):
-        model.gradient_checkpointing_enable()
+        model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
         model.config.use_cache = False
     if t.get("freeze_encoder"):
         model.freeze_encoder()
@@ -127,6 +156,29 @@ def train(cfg: dict, cfg_path: Path, output: Path) -> int:  # type: ignore[type-
 
     files = {k: str(ROOT / d[f"{k}_manifest"]) for k in ("train", "val")}
     ds = load_dataset("json", data_files=files)
+
+    # Süre filtresi config'de yazılıydı ama hiç uygulanmıyordu: FLEURS eğitim
+    # kümesinin %17'si 15 saniyelik sınırın üstünde. Config'in söylediği ile
+    # yapılan iş aynı olmalı, yoksa raporlanan kurulum gerçeği yansıtmaz.
+    lo, hi = d.get("min_duration_s"), d.get("max_duration_s")
+    if lo is not None or hi is not None:
+        onceki = {k: len(v) for k, v in ds.items()}
+        ds = ds.filter(
+            lambda r: (
+                (lo is None or r["duration_s"] >= lo) and (hi is None or r["duration_s"] <= hi)
+            )
+        )
+        for split, before in onceki.items():
+            after = len(ds[split])
+            if after != before:
+                print(
+                    f"  {split}: {before - after} örnek süre filtresiyle elendi "
+                    f"[{lo}, {hi}] sn → {after} kaldı",
+                    file=sys.stderr,
+                )
+            if after == 0:
+                raise SystemExit(f"{split} bölmesinde süre filtresinden geçen örnek yok.")
+
     ds = ds.cast_column("audio_path", Audio(sampling_rate=d["sample_rate"]))
 
     from voice_assistant.services.text_utils import normalize
@@ -141,19 +193,7 @@ def train(cfg: dict, cfg_path: Path, output: Path) -> int:  # type: ignore[type-
 
     ds = ds.map(prep, remove_columns=ds["train"].column_names)
 
-    class Collator:
-        def __call__(self, feats):  # type: ignore[no-untyped-def]
-            inp = processor.feature_extractor.pad(
-                [{"input_features": f["input_features"]} for f in feats], return_tensors="pt"
-            )
-            lab = processor.tokenizer.pad(
-                [{"input_ids": f["labels"]} for f in feats], return_tensors="pt"
-            )
-            labels = lab["input_ids"].masked_fill(lab.attention_mask.ne(1), -100)
-            if (labels[:, 0] == processor.tokenizer.bos_token_id).all():
-                labels = labels[:, 1:]
-            inp["labels"] = labels
-            return inp
+    collator = make_collator(processor, model.config.decoder_start_token_id)
 
     wer_metric = evaluate.load("wer")
     cer_metric = evaluate.load("cer")
@@ -198,7 +238,7 @@ def train(cfg: dict, cfg_path: Path, output: Path) -> int:  # type: ignore[type-
         args=args,
         train_dataset=ds["train"],
         eval_dataset=ds["val"],
-        data_collator=Collator(),
+        data_collator=collator,
         compute_metrics=compute_metrics,
         processing_class=processor.feature_extractor,
     )
