@@ -66,6 +66,36 @@ Ollama üzerinden hazır hâliyle, yapılandırılmış JSON üretmek için kull
 Lisans ayrımı önemlidir: `qwen2.5:1.5b` Apache 2.0, `qwen2.5:3b` Qwen Research License
 (ticari kullanım ayrı izin ister) — ayrıntı ADR-009'daki lisans tablosunda.
 
+**[8]** Parikh, S., Vohra, Q., Tumbade, P., & Tiwari, M. (2023). *Exploring Zero and
+Few-shot Techniques for Intent Classification.* arXiv:2305.07157 (arXiv sayfasında
+belirtilen yer: ACL 2023 Industry Track). <https://arxiv.org/abs/2305.07157>
+→ **okundu (Helin; künye arXiv sayfasından doğrulandı).** Sıfır/az örnekle niyet
+sınıflandırma. Bölüm 3.3'te qwen2.5 few-shot/zero-shot sonuçlarımızın (6.2) karşılaştırma
+noktası.
+
+**[9]** Chen, Q., Zhuo, Z., & Wang, W. (2019). *BERT for Joint Intent Classification and
+Slot Filling.* arXiv:1902.10909. <https://arxiv.org/abs/1902.10909>
+→ **okundu (Helin; künye arXiv sayfasından doğrulandı).** Ortak niyet/slot modeli ve
+niyet ile slot ölçütleri. Slot tam eşleşme ölçütümüzün gerekçesi için. Not: arXiv
+sayfası yayın yeri göstermiyor; önbasım olarak anılır.
+
+**[10]** Büyük, O. (2023). *Joint intent detection and slot filling for Turkish natural
+language understanding.* Turkish Journal of Electrical Engineering and Computer Sciences,
+31(5), 844–859. <https://doi.org/10.55730/1300-0632.4021>
+→ **okundu (Helin; künye yayıncı sayfasından doğrulandı).** ATIS'in Türkçe çevirisinde
+BERT tabanlı ortak model (sayfadaki özete göre niyet doğruluğu %96,54, slot F1 %91,56).
+Türkçe NLU için en yakın karşılaştırma noktası; veri ve görev bizimkinden farklıdır
+(çevrilmiş ATIS, eğitilmiş model), doğrudan sayı karşılaştırması yapılmaz.
+
+## NLU — ölçütler
+
+**[11]** Opitz, J., & Burst, S. (2019). *Macro F1 and Macro F1.* arXiv:1911.03347 (v3,
+2021). <https://arxiv.org/abs/1911.03347>
+→ **okundu (Helin; künye arXiv sayfasından doğrulandı).** "Makro-F1" adı iki farklı
+formülü kapsar (sınıf F1'lerinin ortalaması ve ortalama kesinlik/duyarlığın F1'i).
+`experiments/nlu/eval_rule_based.py` sınıf başına F1'lerin aritmetik ortalamasını
+hesaplar. Not: arXiv sayfası yayın yeri göstermiyor; önbasım olarak anılır.
+
 ## Eklenecek — ilgili üye okuyup künyesini doğrulayacak
 
 Aşağıdaki başlıklar Bölüm 3 için gereklidir ama **henüz okunmadığı için künye yazılmadı.**
@@ -74,8 +104,7 @@ Okunmadan atıf yapılmaz.
 | Konu | Sorumlu | Neden gerekli |
 |---|---|---|
 | Türkçe ASR literatürü (Whisper dışı yaklaşımlar, eklemeli dil zorlukları) | İremsu | 3.1'in gövdesi; CER'in WER'den belirgin düşük çıkmasının dilbilimsel açıklaması |
-| Kurallı NLU vs küçük LLM ile yapılandırılmış çıktı | Helin | 3.2'nin gövdesi; hibrit mimarinin literatürdeki yeri |
-| Niyet sınıflandırma değerlendirme ölçütleri (makro-F1, slot exact match) | Helin | 6. bölümdeki ölçüt seçimlerinin gerekçesi |
+| Yapılandırılmış (JSON) çıktı üretimi, küçük dil modelleriyle ([8] yalnızca az örnekli niyet sınıflandırmayı kapsar) | Helin | 3.2'nin gövdesi; hibrit mimarinin literatürdeki yeri |
 | Sesli asistanlarda güvenlik/izin modelleri | Melike | 4. bölümdeki güvenlik zincirinin karşılaştırması |
 
 ## Yazılım ve araçlar (atıf değil, kullanım kaydı)
