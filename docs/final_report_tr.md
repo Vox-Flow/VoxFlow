@@ -161,19 +161,21 @@ bir veri kümesi kullanır. Bizim kural tabanlı çözümleyicimiz ve doğrudan 
 yazılmış, 12 niyetlik kümemizle sayılar **karşılaştırılamaz**; çalışma yalnızca
 görev tanımı düzeyinde bağlam sunar.
 
-Parikh vd. (2023) niyet sınıflandırmada sıfır ve az örnekli yöntemleri
-karşılaştırmıştır. Bizim dil modeli karşılaştırmamız (Bölüm 6.2) da sıfır atış ve
-az örnekli istem kullanmıştır. [TASLAK — Helin: makalenin ana bulgusunu, okuduğuna
-göre bir cümleyle yaz ve bizim 0,803 (sıfır atış) ile 0,879 (az örnekli)
-sonuçlarımızla ilişkisini belirt.]
+Parikh vd. (2023), düşük kaynaklı koşulda dört yöntemi karşılaştırmıştır: alan
+uyarlama, veri artırma, dil modeline niyet açıklamalarıyla sıfır atış sınıflandırma
+ve yönerge ayarlı modellerin parametre-verimli ince ayarı. Dördü de farklı derecede
+etkili bulunmuş; Flan-T5 üzerinde parametre-verimli ince ayar, niyet başına tek
+örnekle bile en iyi sonucu vermiştir. Bizim karşılaştırmamız eğitim içermez,
+yalnızca istemle sıfır atış ve az örnekli çözümleme yapar (Bölüm 6.2); az örnekli
+istem sıfır atışa göre daha iyi çıkmıştır (0,879 ve 0,803). Bu sonuçlar farklı veri
+ve görevlerde alındığı için doğrudan karşılaştırılamaz.
 
 Makro-F1 adı iki farklı hesaplamayı kapsar: sınıf başına F1 değerlerinin ortalaması
 ve ortalama kesinlik ile duyarlığın F1'i (Opitz ve Burst, 2019). Bu çalışmada
 ilki kullanılmıştır (`experiments/nlu/eval_rule_based.py`). Slot ölçütü olarak
-niyet ve slotların birlikte doğru olduğu cümle oranı (tam eşleşme) raporlanmıştır;
-[TASLAK — Helin: Chen vd. (2019)'un cümle düzeyinde ölçütünü gerçekten raporlayıp
-raporlamadığını makaleden doğrula, doğruysa buraya atıf ver, değilse bu cümleyi
-sil].
+niyet ve slotların birlikte doğru olduğu cümle oranı (tam eşleşme) raporlanmıştır.
+Chen vd. (2019) niyet doğruluğu ve slot F1'in yanında cümle düzeyinde "semantic
+frame" doğruluğunu da raporlar; bizim ölçütümüz buna yakındır.
 
 ### 3.4 Bu çalışmanın konumu
 
