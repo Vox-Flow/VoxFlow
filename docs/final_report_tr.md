@@ -149,8 +149,31 @@ Qwen2.5 (Qwen Takımı, 2024), açık ağırlıklı bir büyük dil modeli ailes
 yapılandırılmış çıktı (JSON) üretimini desteklemektedir. Projede model
 **eğitilmemiş**, yalnızca kural tabanlı çözümleyicinin çözemediği serbest
 söyleyişlerde isteğe bağlı bir bileşen olarak kullanılmıştır (ADR-009). Bu
-tercihin gerekçesi ölçülmüştür: kendi karşılaştırmamızda hiçbir küçük dil modeli
-tek başına kural tabanlı çözümleyiciye yetişememiştir (Bölüm 6.2).
+tercihin gerekçesi ölçülmüştür: kendi karşılaştırmamızda, geliştirme kümesinde
+hiçbir küçük dil modeli tek başına kural tabanlı çözümleyiciye yetişememiştir
+(Bölüm 6.2); bağımsız kümede dil modelleri ölçülmemiştir.
+
+Niyet sınıflandırma ve slot doldurma için BERT tabanlı ortak modeller yaygın bir
+yaklaşımdır (Chen vd., 2019). Türkçe için Büyük (2023), ATIS veri kümesini
+Türkçeye çevirip ortak bir BERT modeli eğitmiş; özette niyet doğruluğunu %96,54,
+slot F1'ini %91,56 olarak bildirmiştir. Bu çalışma eğitilmiş bir model ve çevrilmiş
+bir veri kümesi kullanır. Bizim kural tabanlı çözümleyicimiz ve doğrudan Türkçe
+yazılmış, 12 niyetlik kümemizle sayılar **karşılaştırılamaz**; çalışma yalnızca
+görev tanımı düzeyinde bağlam sunar.
+
+Parikh vd. (2023) niyet sınıflandırmada sıfır ve az örnekli yöntemleri
+karşılaştırmıştır. Bizim dil modeli karşılaştırmamız (Bölüm 6.2) da sıfır atış ve
+az örnekli istem kullanmıştır. [TASLAK — Helin: makalenin ana bulgusunu, okuduğuna
+göre bir cümleyle yaz ve bizim 0,803 (sıfır atış) ile 0,879 (az örnekli)
+sonuçlarımızla ilişkisini belirt.]
+
+Makro-F1 adı iki farklı hesaplamayı kapsar: sınıf başına F1 değerlerinin ortalaması
+ve ortalama kesinlik ile duyarlığın F1'i (Opitz ve Burst, 2019). Bu çalışmada
+ilki kullanılmıştır (`experiments/nlu/eval_rule_based.py`). Slot ölçütü olarak
+niyet ve slotların birlikte doğru olduğu cümle oranı (tam eşleşme) raporlanmıştır;
+[TASLAK — Helin: Chen vd. (2019)'un cümle düzeyinde ölçütünü gerçekten raporlayıp
+raporlamadığını makaleden doğrula, doğruysa buraya atıf ver, değilse bu cümleyi
+sil].
 
 ### 3.4 Bu çalışmanın konumu
 
@@ -160,9 +183,11 @@ aktarımını ölçmesidir**: konuşma tanımanın ürettiği metin hatasının,
 çözümlemesini ve dolayısıyla gerçekleştirilen işlemi ne ölçüde bozduğu ayrı bir
 ölçüt olarak raporlanmaktadır.
 
-**Kaynak sınırlılığı.** Bu bölüm beş çalışmaya dayanmaktadır. Daha geniş bir
-Türkçe konuşma tanıma ve niyet çözümleme literatürü taraması yapılmamıştır; bu,
-raporun bilinen bir eksiğidir.
+**Kaynak sınırlılığı.** Bu bölüm dokuz çalışmaya dayanmaktadır. Niyet çözümleme
+tarafında Türkçe ortak niyet/slot çalışması, az örnekli niyet sınıflandırma ve
+ölçüt seçimi üzerine kaynaklar okunmuştur; küçük dil modelleriyle yapılandırılmış
+(JSON) çıktı üretimi ve Türkçe konuşma tanıma literatürü kapsamlı taranmamıştır.
+Bu, raporun bilinen bir eksiğidir.
 
 ---
 
@@ -650,9 +675,21 @@ Ardila, R., Branson, M., Davis, K., Henretty, M., Kohler, M., Meyer, J., Morais,
 R., Saunders, L., Tyers, F. M., & Weber, G. (2020). *Common Voice: A
 Massively-Multilingual Speech Corpus.* LREC 2020. arXiv:1912.06670.
 
+Büyük, O. (2023). *Joint intent detection and slot filling for Turkish natural
+language understanding.* Turkish Journal of Electrical Engineering and Computer
+Sciences, 31(5), 844–859.
+
+Chen, Q., Zhuo, Z., & Wang, W. (2019). *BERT for Joint Intent Classification and
+Slot Filling.* arXiv:1902.10909.
+
 Conneau, A., Ma, M., Khanuja, S., Zhang, Y., Axelrod, V., Dalmia, S., Riesa, J.,
 Rivera, C., & Bapna, A. (2022). *FLEURS: Few-shot Learning Evaluation of
 Universal Representations of Speech.* arXiv:2205.12446.
+
+Opitz, J., & Burst, S. (2019). *Macro F1 and Macro F1.* arXiv:1911.03347.
+
+Parikh, S., Vohra, Q., Tumbade, P., & Tiwari, M. (2023). *Exploring Zero and
+Few-shot Techniques for Intent Classification.* arXiv:2305.07157.
 
 Polat, H., Turan, A. K., Koçak, C., & Ulaş, H. B. (2024). *Implementation of a
 Whisper Architecture-Based Turkish Automatic Speech Recognition (ASR) System and
