@@ -25,10 +25,41 @@ ADR-008'in dayanağı: hazır modelin sıfırdan eğitime tercih edilmesi.
 System and Evaluation of the Effect of Fine-Tuning with a Low-Rank Adaptation (LoRA)
 Adapter on Its Performance.* Electronics, 13(21), 4227.
 <https://doi.org/10.3390/electronics13214227>
-→ **okundu (künye doğrulandı).** Türkçe için Whisper + LoRA uyarlaması; beş ayrı Türkçe
-veri kümesinde uyarlama öncesi/sonrası karşılaştırma. Bizim 6.6 bölümümüzün en yakın
-karşılaştırma noktası. **Not:** rapordaki sayısal karşılaştırma için makalenin tam
-metnindeki WER değerleri okunup buraya yazılmalı (İremsu/Helin).
+→ **okundu (tam metin; künye Crossref'ten doğrulandı).** Türkçe için Whisper + LoRA
+uyarlaması; beş Türkçe veri kümesinde (METU MS, TNST, FLEURS, Mozilla CV, TASRT) uyarlama
+öncesi/sonrası karşılaştırma. Bizim 6.6 ve 7.2 bölümlerimizin en yakın karşılaştırma noktası.
+Raporda kullanılan sayılar (tam metinden):
+- Tablo 3, FLEURS, uyarlamasız: base WER 0,31 / CER 0,09; small 0,17 / 0,04;
+  large-v2 0,08 / 0,02. (Bizim base: WER 0,2586 / CER 0,0677, FLEURS tr test, n = 743.)
+- Tablo 7, medium, Mozilla CV'nin %60'ı ile uyarlama (öğrenme oranı 5e-6, 72 sa):
+  FLEURS WER 0,118 → 0,117 (−%0,85); TASRT 0,091 → 0,106 (+%16,48; tabloda "0,91"
+  basılmış, yüzde fark 0,091 ile tutarlı). TNST'de CER −%23,40, WER −%2,16.
+- Tablo 8, large-v2, FLEURS ve Mozilla CV'nin %80'i ile uyarlama (≈90 sa):
+  FLEURS WER 0,083 → 0,047 (−%43,37).
+- WER öncesi metin normalizasyonu ve FLEURS'ün hangi bölmesinin test edildiği tam metinde
+  belirtilmemiştir; bu yüzden bizim sayılarımızla karşılaştırma yalnızca büyüklük düzeyindedir.
+
+**[12]** Mercan, Ö. B., Çepni, S., Taşar, D. E., & Ozan, Ş. (2023). *Performance Comparison
+of Pre-trained Models for Speech-to-Text in Turkish: Whisper-Small and Wav2Vec2-XLS-R-300M*
+(Türkçe başlık: *Türkçe Konuşmadan Metne Dönüştürme için Ön Eğitimli Modellerin Performans
+Karşılaştırması*). arXiv:2307.04765. <https://arxiv.org/abs/2307.04765>
+→ **künye arXiv'den doğrulandı; tam metin okundu — İremsu onaylayacak.** Whisper-small,
+Common Voice 11.0 Türkçe ile ince ayar: WER 0,16 / CER 0,04 (öğrenme oranı 1e-5, batch 32;
+2000. adımda aşırı öğrenme gözlenmiş). Eğitimde hiç bulunmayan çağrı merkezi kayıtlarında
+(≈3 sa) her iki model de yüksek WER vermiş (değer yalnızca şekilde, metinde sayı yok).
+Alan uyuşmazlığı yorumumuzun (7.2) dış dayanağı. arXiv sayfası yayın yeri göstermiyor;
+önbasım olarak anılır.
+
+**[13]** Safaya, A., & Erzin, E. (2022). *Experiments on Turkish ASR with Self-Supervised
+Speech Representation Learning.* arXiv:2210.07323. <https://arxiv.org/abs/2210.07323>
+→ **künye arXiv'den doğrulandı; tam metin okundu — İremsu onaylayacak.** 6.500 saatlik
+YouTube sesiyle Türkçe HuBERT ön eğitimi, CTC ile ince ayar. Bizim için önemli bulgu:
+üç kelime ve daha kısa bölütlerde WER göreli olarak BASE'de %10, LARGE'da %6 artıyor
+(Common Voice); yazarlar bunun niyet tanıma ve anahtar sözcük yakalama için önemli olduğunu
+belirtiyor. Ayrıca haber alanına yanlılık ve gürültü/aksan karşısında sağlamlık eksikliği.
+Teknik rapor; arXiv sayfası yayın yeri göstermiyor.
+
+Not: [8]–[11] numaraları Helin'in NLU kaynakları için ayrılmıştır (PR #91).
 
 **[3]** OpenNMT. *CTranslate2 — Fast inference engine for Transformer models.*
 <https://github.com/OpenNMT/CTranslate2> (MIT)
