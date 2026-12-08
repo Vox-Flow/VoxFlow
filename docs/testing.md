@@ -47,20 +47,37 @@ yalnızca referans metinle ölçüldü).
 ## Platform doğrulama tablosu (manuel)
 | Özellik | Linux | Windows | macOS |
 |---|---|---|---|
-| `--text` / `chat` akışları | ✅ Melike, 2026-10-19 | – | – |
+| `--text` / `chat` akışları | ✅ Melike, 2026-10-19 | – | ✅ İremsu, 2026-12-08 (yalnızca `--text` "görev ekle" → ad sorusu → kayıt; `chat` denenmedi; Türkçe karakterler bozulmadı) |
 | ASR hazır değilken `listen` uyarısı | ✅ Melike, 2026-11-01 (E_ASR_UNAVAILABLE, çökme yok) | – | – |
 | `voxflow --help` | – | ✅ Helin, 2026-11-27 (Win 11; Türkçe karakterler bozulmadan çıktı) | – |
-| `voxflow info` | ✅ Melike, 2026-10-19 | ✅ Helin, 2026-11-27 (Win 11; `platform: windows`, Türkçe çıktı bozulmadı) | – |
-| `voxflow devices` | ✅ Melike, 2026-11-27 (23 giriş aygıtı, varsayılan işaretli) | ✘ Helin, 2026-11-27: komut yoktu — #59 ile eklendi, Windows'ta yeniden denenmeli | – |
+| `voxflow info` | ✅ Melike, 2026-10-19 | ✅ Helin, 2026-11-27 (Win 11; `platform: windows`, Türkçe çıktı bozulmadı) | ✅ İremsu, 2026-12-08 (`platform: macos`, veri dizini `~/Library/Application Support/voxflow`, Türkçe çıktı bozulmadı) |
+| `voxflow devices` | ✅ Melike, 2026-11-27 (23 giriş aygıtı, varsayılan işaretli) | ✘ Helin, 2026-11-27: komut yoktu — #59 ile eklendi, Windows'ta yeniden denenmeli | ✅ İremsu, 2026-12-08 (3 giriş aygıtı, Core Audio, 48 kHz: dahili mikrofon varsayılan, iPhone mikrofonu, Teams sanal aygıtı) |
 | Uygulama açma (gerçek) | – | – | – |
 | Site açma (gerçek tarayıcı) | – | – | – |
-| `record` (veri toplama) | – | ✅ Helin, 2026-11-28: sanal kablo sürücüsü kapatılıp varsayılan giriş Realtek olunca 1 kayıt alındı (rms ≈ 0,006) ve manifest yazıldı. 2026-11-27'de sanal kablo varsayılanken **tamamlanamamıştı** (sessizlik, aşağıya bkz.). Not: `--count` yok, `--limit` ve `--speaker spk_NN`, `--split` gerekir | – |
-| `listen` mikrofon kaydı | ✅ Melike, 2026-11-01 (dahili mikrofon, PipeWire; loopback ile sentetik sinyal de doğrulandı) | ✅ Helin, 2026-11-28: Realtek, Enter-Enter-çık akışı, 5,9 sn kayıt, çökme yok, çıkış kodu 0, Türkçe çıktı bozulmadı. 2026-11-27'de sanal kablo yüzünden doğrulanamamıştı | – |
+| `record` (veri toplama) | – | ✅ Helin, 2026-11-28: sanal kablo sürücüsü kapatılıp varsayılan giriş Realtek olunca 1 kayıt alındı (rms ≈ 0,006) ve manifest yazıldı. 2026-11-27'de sanal kablo varsayılanken **tamamlanamamıştı** (sessizlik, aşağıya bkz.). Not: `--count` yok, `--limit` ve `--speaker spk_NN`, `--split` gerekir | ⚠️ İremsu, 2026-12-08: 36/36 kayıt alındı (`spk_02`, dahili mikrofon, tümü `ok`, kırpılma yok) **ancak kayıt 2 kez Enter ile durdurulamadı** (yaklaşık 42 denemede); aşağıya bkz. |
+| `listen` mikrofon kaydı | ✅ Melike, 2026-11-01 (dahili mikrofon, PipeWire; loopback ile sentetik sinyal de doğrulandı) | ✅ Helin, 2026-11-28: Realtek, Enter-Enter-çık akışı, 5,9 sn kayıt, çökme yok, çıkış kodu 0, Türkçe çıktı bozulmadı. 2026-11-27'de sanal kablo yüzünden doğrulanamamıştı | ✅ İremsu, 2026-12-08: dahili mikrofon, Enter-Enter-çık akışı 4 kez, 1,7–2,9 sn kayıt, çökme yok, çıkış kodu 0. **ASR mock olduğu için transkripsiyon yapılmadı** |
 | faster-whisper transkripsiyon | ✅ Melike, 2026-11-01 (small+prompt, CPU; rapor: `experiments/reports/2026-11-01_asr_whisper_base_vs_small_smoke.md`) | ✅ Helin, 2026-11-28: `listen` ile gerçek mikrofon, `base`, CPU, 0,79 sn; "Saat kaç" doğru tanındı ama sonuna uydurma "Saat altuz." eklendi. **Tek deneme, duman testi; ölçüm değil.** Toplu WER: `experiments/reports/2026-11-28_asr_baseline_base.md` (FLEURS, CPU) | – |
 | Sesli yanıt, pyttsx3 + espeak-ng (Türkçe ses seçimi) | ✅ Melike, 2026-12-04 (espeak `trk/tr`; PR #73) | – (SAPI yalnızca birim testte simüle) | – (NSSpeech yalnızca birim testte simüle) |
 | Sesli yanıt, Piper `tr_TR-dfki-medium` | ✅ Melike, 2026-12-04 (metin modu; sentez 0,05–0,16 sn CPU; ADR-013) | – | – |
 | `search_site` arama (sonuç sayfası) | ✅ Melike, 2026-12-04 (`BROWSER=echo` ile URL doğrulandı; gerçek tarayıcı ve sesle denenmedi; PR #74) | – | – |
 "–" = henüz denenmedi. CI (GitHub Actions) üç OS'te yalnızca pytest/ruff/CLI duman testini koşar.
+
+### macOS denemesi (2026-12-08, İremsu)
+Ortam: macOS 26.6.2, Apple Silicon (arm64), MacBook Air dahili mikrofon (Core Audio), Python 3.12.13 (Homebrew), uv (Homebrew), sounddevice 0.5.6. `config/app.json` yok → ASR `mock`, NLU `rule_based`.
+| Kontrol | Sonuç |
+|---|---|
+| `uv sync --extra dev --extra audio --extra asr` | ✅ (uyarı: kilitli `av==19.0.1` PyPI'da *yanked*, bkz. Bulgu 3) |
+| `uv run pytest` | ✅ 309 passed, 1,44 sn |
+| `voxflow info`, `--text` akışı | ✅ Türkçe karakterler ve rich çerçeveleri bozulmadı |
+| `voxflow devices` | ✅ 3 giriş aygıtı |
+| `listen` (mock ASR) | ✅ kayıt alındı; "Konuşma algılanamadı" mesajı mock'un boş metin döndürmesinden, beklenen |
+| `record` 36 cümle (`spk_02`, test) | ✅ manifest 36 satır; tepe 0,125–0,490 (ortanca 0,23), RMS 0,019–0,046; hiçbiri 1,000 değil |
+| Mikrofon izni | ❓ İzin penceresinin çıkıp çıkmadığı kaydedilmedi; kayıtlar sessiz olmadığına göre izin verilmiş durumda |
+| Gerçek Whisper transkripsiyonu, uygulama/site açma, TTS | – denenmedi (model indirilmedi; ekip onayı gerekir) |
+
+**Bulgu 1 — `record` kaydı ara sıra durmuyor:** Kayıt sırasında Enter'a basıldığında program ilerlemedi, dosya yazılmadı; pencere kapatılarak çıkıldı. İki kez görüldü: `--limit 1 --device 0` ile ilk deneme ve tam oturumda V018. Aynı komutla devam edilen sonraki 19 kayıtta görülmedi. `--device` verilmeden de oluştuğu için aygıt seçimine bağlı görünmüyor. Takıldığı satır (`input()` mi `stream.stop()` mu) belirlenemedi — Ctrl+C dökümü alınmadı. Düzeltilmedi; ayrı issue.
+**Bulgu 2 — dahili mikrofonda seviye hedefin altında:** `--limit 1` ile seviye denemeleri (V001 tepe): 0,142 → 0,201 → 0,864 → 0,422 (giriş seviyesi ve mesafe ayarlanarak). Son ayarda 36 kaydın yalnızca 3'ü 0,4–0,7 hedefinde; ortanca 0,23. Seviye karışmasın ve kırpılma riski olmasın diye ayar değiştirilmeden tamamlandı. Bu seviyenin ASR'ye etkisi ölçülmedi; yeniden kayıt gerekip gerekmediği ekip kararı.
+**Bulgu 3 — yanked bağımlılık:** `uv.lock` `av==19.0.1` kuruyor; PyPI'da "ses çözerken bellek bozulması" gerekçesiyle geri çekilmiş (19.0.2+ öneriliyor). faster-whisper bağımlılığı. Düzeltilmedi.
 
 ### Windows denemesi (2026-11-27, Helin)
 Ortam: Windows 11 Pro, Python 3.12, sounddevice 0.5.6, MME/WASAPI/WDM-KS sürücüleri.

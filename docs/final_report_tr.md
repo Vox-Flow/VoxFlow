@@ -450,20 +450,26 @@ dosyası yeniden okutulmadan işlendiğinde komut doğru çalıştırılmıştı
 
 | Özellik | Linux | Windows | macOS |
 |---|---|---|---|
-| Metin modu ve etkileşimli kabuk | ✔ | – | – |
-| Ortam/adaptör durumu | ✔ | ✔ | – |
-| Mikrofon kaydı (`listen`) | ✔ | ✔ | – |
-| Veri toplama (`record`) | ✔ | ✔ | – |
+| Metin modu ve etkileşimli kabuk | ✔ | – | ✔ (yalnızca metin modu) |
+| Ortam/adaptör durumu | ✔ | ✔ | ✔ |
+| Mikrofon kaydı (`listen`) | ✔ | ✔ | ✔ |
+| Veri toplama (`record`) | ✔ | ✔ | ✔ (kusurlu, aşağıya bkz.) |
 | Konuşma tanıma | ✔ | ✔ | – |
 | **Uygulama açma (gerçek)** | – | – | – |
 | **Site açma (gerçek tarayıcı)** | – | – | – |
 
-**İki eksik açıkça kaydedilmiştir.** Birincisi, **macOS üzerinde hiçbir doğrulama
-yapılmamıştır**; kod yolu mevcuttur ancak sınanmamıştır. İkincisi, uygulama ve
+**İki eksik açıkça kaydedilmiştir.** Birincisi, macOS üzerinde **konuşma tanıma
+sınanmamıştır**: model indirilmediği için kayıt yolu sahte tanıyıcıyla denenmiştir
+(macOS 26.6.2, Apple Silicon; tek makine, tek deneyen). İkincisi, uygulama ve
 site açma işlevleri **hiçbir işletim sisteminde gerçek ortamda** sınanmamış,
 yalnızca sahte nesnelerle test edilmiştir. Birim testleri sabit argüman listesini
 ve izin listesi süzgecini doğrulamakta, ancak gerçek bir tarayıcının açıldığı
 gözlenmemektedir.
+
+macOS denemesi de bir kusur ortaya çıkarmıştır: yaklaşık 42 kayıt denemesinin
+ikisinde kayıt Enter ile durdurulamamış, dosya yazılmamıştır. Nedeni
+belirlenmemiş, düzeltilmemiştir. Aynı denemede ikinci konuşmacının 36 cümlelik
+kaydı tamamlanmıştır (`docs/testing.md`).
 
 Windows denemesi somut bir kusur ortaya çıkarmıştır: varsayılan giriş aygıtı
 sanal bir ses kablosu olduğunda kayıt sessiz alınmaktaydı ve kullanıcının başka
@@ -581,7 +587,7 @@ düzeltmenin tek bir noktada yapılabilmesini sağlamıştır.
 Değerlendirme kümeleri küçüktür (niyet çözümleme için 36 örnek); güven aralıkları
 geniştir. Uyarlama tek koşu, tek tohum ve tek öğrenme oranıyla yapılmıştır.
 Konuşmacı ayrıklığı kullanılan veri kümesinde doğrulanamamaktadır. Uçtan uca
-sesli ölçüm tamamlanamamıştır. macOS üzerinde hiçbir doğrulama yapılmamıştır ve
+sesli ölçüm tamamlanamamıştır. macOS üzerinde konuşma tanıma sınanmamıştır ve
 uygulama/site açma işlevleri hiçbir işletim sisteminde gerçek ortamda
 sınanmamıştır.
 
@@ -604,8 +610,8 @@ karşılaştırılmıştır.
 
 Hedefte belirtilen "temiz ses koşullarında %90 doğru işlem seçimi" değerine
 ulaşılmamıştır; tutulmuş kümede ölçülen değer 0,694'tür. Uyarlama başarımı
-iyileştirmemiştir. Uçtan uca sesli ölçüm tamamlanamamıştır. macOS doğrulaması ve
-gerçek ortamda uygulama/site açma sınaması yapılmamıştır.
+iyileştirmemiştir. Uçtan uca sesli ölçüm tamamlanamamıştır. macOS'ta konuşma
+tanıma ve gerçek ortamda uygulama/site açma sınaması yapılmamıştır.
 
 Bilinçli olarak kapsam dışı bırakılanlar: görev ve not silme, düzenleme,
 tamamlama; serbest komut çalıştırma; keyfî adres açma; sürekli dinleme ve
@@ -619,8 +625,8 @@ sesli ölçümün tamamlanmasıdır. Uyarlama tarafında denenmesi gerekenler: h
 alana yakın veriyle uyarlama, daha düşük öğrenme oranı, kodlayıcının dondurulması
 ve tam ince ayar yerine düşük ranklı uyarlama. Kural tabanlı çözümleyicinin eş
 anlamlı fiil dağarcığı genişletilebilir; hata çözümlemesi bu öbeğin tek başına
-beş hatadan sorumlu olduğunu göstermektedir. Platform tarafında macOS
-doğrulaması ve gerçek ortamda uygulama/site açma sınaması yapılmalıdır.
+beş hatadan sorumlu olduğunu göstermektedir. Platform tarafında macOS'ta
+konuşma tanıma, `record` komutunun ara sıra durdurulamaması ve gerçek ortamda uygulama/site açma sınaması yapılmalıdır.
 
 ## 9. Ekler
 
