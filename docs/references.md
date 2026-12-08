@@ -43,7 +43,7 @@ Raporda kullanılan sayılar (tam metinden):
 of Pre-trained Models for Speech-to-Text in Turkish: Whisper-Small and Wav2Vec2-XLS-R-300M*
 (Türkçe başlık: *Türkçe Konuşmadan Metne Dönüştürme için Ön Eğitimli Modellerin Performans
 Karşılaştırması*). arXiv:2307.04765. <https://arxiv.org/abs/2307.04765>
-→ **künye arXiv'den doğrulandı; tam metin okundu — İremsu onaylayacak.** Whisper-small,
+→ **künye arXiv'den doğrulandı; okundu (İremsu).** Whisper-small,
 Common Voice 11.0 Türkçe ile ince ayar: WER 0,16 / CER 0,04 (öğrenme oranı 1e-5, batch 32;
 2000. adımda aşırı öğrenme gözlenmiş). Eğitimde hiç bulunmayan çağrı merkezi kayıtlarında
 (≈3 sa) her iki model de yüksek WER vermiş (değer yalnızca şekilde, metinde sayı yok).
@@ -52,7 +52,7 @@ Alan uyuşmazlığı yorumumuzun (7.2) dış dayanağı. arXiv sayfası yayın y
 
 **[13]** Safaya, A., & Erzin, E. (2022). *Experiments on Turkish ASR with Self-Supervised
 Speech Representation Learning.* arXiv:2210.07323. <https://arxiv.org/abs/2210.07323>
-→ **künye arXiv'den doğrulandı; tam metin okundu — İremsu onaylayacak.** 6.500 saatlik
+→ **künye arXiv'den doğrulandı; okundu (İremsu).** 6.500 saatlik
 YouTube sesiyle Türkçe HuBERT ön eğitimi, CTC ile ince ayar. Bizim için önemli bulgu:
 üç kelime ve daha kısa bölütlerde WER göreli olarak BASE'de %10, LARGE'da %6 artıyor
 (Common Voice); yazarlar bunun niyet tanıma ve anahtar sözcük yakalama için önemli olduğunu
