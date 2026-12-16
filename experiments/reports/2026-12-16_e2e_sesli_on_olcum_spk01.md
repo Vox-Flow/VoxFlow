@@ -103,24 +103,30 @@ Noktalama bir etken değildir: `normalize()` noktalamayı zaten temizliyor, sın
 ## Teslim sayısı: spk_02, 36/36 (İremsu Pala, macOS)
 
 #99 incelemesinde İremsu'nun koştuğu tam ölçüm — bu rapordaki ön ölçümü **doğrulayan
-ve büyüten** sonuç:
+ve büyüten** sonuç. **Düzeltme notu:** ilk paylaşılan sayılar (işlem başarısı 0,3611)
+da gerçek CLI promptu olmadan ölçülmüştü — aynı hata burada da tekrarlandı ve İrem
+kendi yorumunda düzeltti. Aşağıdaki sayılar gerçek `build_asr_prompt()` çıktısıyla
+koşulmuş son hâldir:
 
 | Girdi | Niyet doğruluğu | İşlem başarı oranı |
 |---|---|---|
 | Referans metin | 0,7222 | 0,6944 |
-| ASR çıktısı (`small`, int8, CPU) | 0,5000 | **0,3611** |
+| ASR çıktısı (`small`, int8, CPU, gerçek CLI promptu) | 0,6389 | **0,4722** |
 
-WER 0,3036, CER 0,1151. Tek konuşmacı, n = 36; kayıt seviyesi hedefin altındaydı
+WER 0,2500, CER 0,0964. Tek konuşmacı, n = 36; kayıt seviyesi hedefin altındaydı
 (#94 Bulgu 2: tepe ortancası 0,23, hedef 0,4–0,7). Hata yayılımı burada da aynı
-yönde: işlem başarısı referans metne göre göreli **−%48** düşüyor (spk_01 ön
-ölçümünde −%62,5), aradaki fark büyük olasılıkla n'in büyümesi ve kayıt kalitesi
-farkından geliyor.
+yönde: işlem başarısı referans metne göre göreli **−%32** düşüyor (spk_01 ön
+ölçümünde −%62,5). Aradaki fark, spk_01'in çok küçük örneklemi (n=13) ve kayıt
+kümesinin kırpılma bayraklı olmasıyla açıklanabilir; spk_02 daha büyük ve daha
+temiz bir örneklem, sayı ona güvenilmelidir.
 
 ## Sonuç ve sonraki adım
 
-Ölçüm zinciri doğrulandı: spk_01 ön koşusu ve spk_02 tam koşusu aynı yönde ve aynı
-büyüklük mertebesinde sonuç veriyor. #67'nin teslim sayısı **spk_02, n=36, işlem
-başarı oranı 0,3611**'dir. Gelecek iş olarak kaydedilenler: alan promptunun
-genişletilmesi (niyet doğruluğunu artırıyor) ve özel ad/sayı slotları için
+Ölçüm zinciri doğrulandı: spk_01 ön koşusu ve spk_02 tam koşusu aynı yönde sonuç
+veriyor (ikisi de alan promptuyla niyet doğruluğunu belirgin artırıyor, işlem
+başarısını kısmen). #67'nin teslim sayısı **spk_02, n=36, işlem başarı oranı
+0,4722**'dir (gerçek CLI promptuyla, referans metne göre göreli −%32). Gelecek iş
+olarak kaydedilenler: alan promptunun genişletilmesi (niyet doğruluğunu artırıyor)
+ve özel ad/sayı slotları için
 ASR-sonrası düzeltme katmanı (fine-tune/sözlük gerektirir, bu dönemin kapsamı
 dışında).
