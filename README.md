@@ -6,10 +6,12 @@ Resmî konu: *Ses Kayıtlarını Otomatik Yazıya Dönüştürme Uygulaması*.
 Kullanıcı terminalde Enter ile ses kaydını başlatıp bitirir → konuşma yerel ASR ile Türkçe metne çevrilir →
 niyet yorumlanır ve **doğrulanır** → yalnızca izin verilen işlem yapılır → terminalde (ve varsa yerel TTS ile) geri bildirim verilir.
 
-> Durum (2026-12-05): **Faz 1–4 tamamlandı ve ölçüldü.** Ses hattı gerçek
+> Durum (2026-12-16): **v1.0.0 — dönem teslimi.** Faz 1–5 tamamlandı. Ses hattı gerçek
 > mikrofon ve Whisper `small` ile uçtan uca çalıştırıldı. Fine-tuning kararı: **Whisper ana izlek**,
 > Qwen eğitilmeden hibrit NLU (ADR-008/009). Uyarlama verisi **FLEURS Türkçe** (ADR-011 — Common Voice
-> Hugging Face'ten kaldırıldı). **Sırada:** Whisper uyarlaması ve uyarlama sonrası WER karşılaştırması.
+> Hugging Face'ten kaldırıldı); uyarlama **koşuldu ve ölçüldü**, bu ayarla başarımı iyileştirmedi
+> (Bölüm 6.6, 7.2). **Uçtan uca sesli işlem başarı oranı** (gerçek kayıt, #67): referans metinle
+> 0,6944, ASR çıktısıyla 0,4722 — hata yayılımının büyüklüğü raporda tartışılmaktadır.
 >
 > **Ölçülen NLU sayıları.** Geliştirme kümesinde (`nlu_dev_v1`, n=66) kurallı çözümleyici 1,000 niyet
 > doğruluğu veriyor; ancak o kümenin hataları kuralları düzeltmek için kullanıldığı için bu sayı
