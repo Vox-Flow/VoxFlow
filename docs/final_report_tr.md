@@ -239,7 +239,8 @@ kapatılmış, ADR-010 ise ADR-011 ile geçersiz kılınmıştır.
 
 ### 5.1 NLU değerlendirme kümeleri
 
-İki küme vardır ve **rolleri karıştırılmamalıdır**:
+İki ana küme vardır ve **rolleri karıştırılmamalıdır** (`search_site` için ayrı küme
+Bölüm 6.1'in sonunda anılır):
 
 - **Geliştirme kümesi** `nlu_dev_v1` (n=66): kural düzeltmeleri bu küme üzerinde
   yapıldı. Buradaki sonuç genelleme başarımı olarak raporlanamaz.
@@ -247,7 +248,10 @@ kapatılmış, ADR-010 ise ADR-011 ile geçersiz kılınmıştır.
   dondurulmuştur. **Rapora giren NLU sayısı buradan gelir.**
 
 Tutulmuş küme geliştirme kümesinin niyet dağılımını her niyette ≤ %1,6 farkla
-izler ve 12 niyetin hepsini temsil eder; makro-F1'in anlamlı olması buna bağlıdır.
+izler ve `search_site` dışındaki 12 niyetin hepsini temsil eder (katalog 13 niyetlidir).
+Dağılım eşliği iki küme arasında karşılaştırmayı sağlar; ancak sınıf başına 1–6
+örnek vardır (`affirm` ve `deny` birer örnek), bu yüzden makro-F1 kararsızdır ve
+niyet doğruluğuyla birlikte okunmalıdır.
 İki küme arasında tek bir cümle bile örtüşmez ve bunu bir test korur.
 
 Bu ayrım sonradan fark edilmiş bir eksikliğin düzeltilmesidir: ilk ölçümlerde
@@ -338,6 +342,13 @@ geçersiz kılıyor (1 hata, **en riskli** olanı: yanlış niyet sessizce yanl�
 eyleme gidiyor); (d) bağlam kaçırma ve slot taşması (2 hata).
 
 **Sınırlılık:** n = 36, %95 güven aralığı geniştir (kabaca ±0,15).
+
+**`search_site` ölçüm durumu.** Bu niyet tutulmuş kümeden sonra eklenmiştir ve
+`nlu_test_v2`'de yer almaz. Ayrı küme (`nlu_search_test_v1`, n = 10) kuralları
+yazan kişi tarafından hazırlandığı için bağımsız sayılmaz; niyet doğruluğu 10/10,
+slot tam eşleşme 9/10'dur. Kümede tek sınıf bulunduğundan makro-F1 hesaplanamaz ve
+başka niyetlerle karışma (yanlış pozitif) ölçülmez. `nlu_test_v2` sonucu eklemeden
+sonra değişmemiştir (0,722).
 
 ### 6.2 Yerel dil modeli karşılaştırması
 
