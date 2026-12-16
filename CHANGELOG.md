@@ -3,6 +3,46 @@
 Biçim: [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme
 [SemVer](https://semver.org/lang/tr/). Tarihler YYYY-AA-GG.
 
+## [1.0.0] — 2026-12-16
+
+Dönem teslimi. `0.9.1-rc`'den beri yapılanlar: Windows CI düzeltmesi, kaynakça
+tamamlanması, uyarlama sonucunun doğru koşuya atfedilmesi ve **uçtan uca sesli
+ölçümün ilk kez gerçek sesle alınması** (#67).
+
+### Eklendi
+- `experiments/e2e/join_hypotheses.py`: ASR hipotezlerini NLU altın etiketleriyle
+  birleştiren adım. Eksikti; #67 bu yüzden "araçlar hazır" denmesine rağmen
+  koşulamıyordu.
+
+### Düzeltildi
+- **Windows CI 12 gündür her PR'da kırmızıydı** (#96): `config_label` depo içi
+  yolu os ayracıyla döndürüyordu, test POSIX ayracı bekliyordu. `as_posix()` ile
+  düzeltildi.
+- **Uyarlanmış WER'in hangi koşuya ait olduğu belirsizdi** (#100): rapordaki
+  0,3035 değerinin etiket hatası **düzeltilmeden önceki** koşuya ait olduğu,
+  düzeltilmiş koşunun tutulmuş küme ölçümünün yapılmadığı açıkça yazıldı.
+- `join_hypotheses.py` yinelenen çekimde ilk kaydı tutuyordu; `RecordingSession`
+  tekrar numarasını artırdığı için en son çekim kabul edilen kayıttır — düzeltildi
+  (#99 incelemesi, İremsu Pala).
+
+### Ölçüldü
+- **Uçtan uca sesli işlem başarı oranı (#67, #41), spk_02, n = 36:** referans
+  metinle 0,6944, ASR çıktısıyla (`small`, gerçek CLI `initial_prompt`'uyla)
+  **0,4722** (göreli −%32). WER 0,2500, CER 0,0964. Kayıt seviyesi hedefin
+  altındaydı (bkz. testing.md); bu sonucu okurken göz önünde bulundurulmalı.
+- Windows'ta `voxflow devices` ve `--device` doğrulaması tamamlandı.
+- macOS'ta ilk kez gerçek ortam doğrulaması yapıldı: `info`, `devices`, `listen`,
+  `record` (36/36, `spk_02`), uygulama/site açma (tek örnek).
+
+### Bilinen eksikler (bu sürümde kapatılmadı)
+- macOS'ta `record` kaydı bazen Enter ile durdurulamıyor (#98); tekrarlanabilir
+  adım yok.
+- RMS sessizlik eşiği (1e-4) fiziksel olarak kapatılmış ama gürültülü mikrofonu
+  yakalamıyor (#93).
+- WASAPI 16 kHz paylaşımlı kipte reddediliyor (#61).
+- Uyarlanmış modelin **düzeltilmiş koşusunun** tutulmuş küme WER'i ölçülmedi;
+  yalnızca doğrulama kümesi sonucu var (val WER 0,37–0,38, iyileşme yok).
+
 ## [0.9.1-rc] — 2026-12-05
 
 Uyarlamanın koşulduğu ve dönem raporunun tamamlandığı sürüm.

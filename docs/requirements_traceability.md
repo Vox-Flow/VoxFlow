@@ -28,5 +28,5 @@
 | Hibrit NLU: kural + yerel dil modeli | `adapters/nlu/ollama_qwen.py` (`OllamaInterpreter`, `HybridInterpreter`), ADR-009 | `test_ollama_interpreter.py`; `2026-11-25_nlu_provider_comparison.md` |
 | ASR hatalarına tolerans | `services/text_utils.within_one_edit`, `rule_based._correct_tokens` | `test_rule_based_nlu.py` |
 | Uyarlama verisi kaynağı | **ADR-011 (FLEURS Türkçe, CC-BY-4.0)**; ADR-010 (Common Voice) erişilemez olduğu için geçersiz | `validate_manifest.py` cümle sızıntısı denetimi (kimliksiz kaynakta bağımsızlığın tek kanıtı); `test_asr_manifest_validation.py` |
-| Sesli uçtan uca ölçüm | `experiments/e2e/eval_pipeline.py --text-field hypothesis`, `eval_wer.py --emit-hyp`, `adapters/audio/wav_file.load_wav` | `test_e2e_provider_selection.py`, `test_wav_file.py` |
+| Sesli uçtan uca ölçüm | `experiments/e2e/eval_pipeline.py --text-field hypothesis`, `eval_wer.py --emit-hyp`, `join_hypotheses.py` (ASR hipotezi ↔ NLU altın etiket birleştirmesi), `adapters/audio/wav_file.load_wav` | `test_e2e_provider_selection.py`, `test_wav_file.py`, `test_join_hypotheses.py`; sonuç: `2026-12-16_e2e_sesli_on_olcum_spk01.md` (işlem başarı 0,4722, n=36, #67) |
 | ASR alan bağlamı Türkçe kalmalı | `wiring.COMMAND_EXAMPLES` + `build_asr_prompt` | `test_asr_prompt.py` (dil sırası, ad sınırı, değerlendirme cümlesi sızıntısı) |
