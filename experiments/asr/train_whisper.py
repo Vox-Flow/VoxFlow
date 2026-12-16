@@ -107,7 +107,7 @@ def config_label(cfg_path: Path) -> str:
     eğitim boşa gitmiyordu — ama koşu hata kodu ile bitiyordu.
     """
     try:
-        return str(cfg_path.resolve().relative_to(ROOT))
+        return cfg_path.resolve().relative_to(ROOT).as_posix()
     except ValueError:
         return str(cfg_path)
 
