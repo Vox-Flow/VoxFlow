@@ -25,14 +25,21 @@ import re
 import sys
 from pathlib import Path
 
-#: Ses manifestindeki sample_id içinde cümle kimliği: spk_02_s01_**V007**_t01
-CUMLE_ID = re.compile(r"_(V\d+)(?:_|$)")
+#: Ses manifestindeki sample_id içinde cümle kimliği ve tekrar numarası:
+#: spk_02_s01_**V007**_t**01**
+CUMLE_VE_TEKRAR = re.compile(r"_V(\d+)(?:_t(\d+))?$")
 
 
 def cumle_no(sample_id: str) -> str | None:
     """Ses sample_id'sinden cümle numarasını çıkarır ('spk_02_s01_V007_t01' -> '007')."""
-    m = CUMLE_ID.search(sample_id)
-    return m.group(1)[1:] if m else None
+    m = CUMLE_VE_TEKRAR.search(sample_id)
+    return m.group(1) if m else None
+
+
+def tekrar_no(sample_id: str) -> int:
+    """Tekrar numarasını çıkarır; yoksa 1 sayılır (RecordingSession.next_take ile uyumlu)."""
+    m = CUMLE_VE_TEKRAR.search(sample_id)
+    return int(m.group(2)) if m and m.group(2) else 1
 
 
 def nlu_no(sample_id: str) -> str | None:
@@ -54,23 +61,32 @@ def birlestir(
     """NLU satırlarına `hypothesis` ekler.
 
     Döner: (birleşmiş satırlar, eşleşmeyen ses kimlikleri, sesi olmayan NLU
-    kimlikleri, kullanılmayan yinelenen çekimler).
+    kimlikleri, kullanılmayan önceki çekimler).
 
-    Aynı cümlenin birden çok çekimi (t01, t02) varsa ilki kullanılır; ölçüm cümle
-    başına tek sonuç verir, tekrarlar ortalamayı sessizce kaydırmasın. Atlanan
-    çekim yine de bildirilir — hangi kaydın ölçüme girmediği görünür olmalı.
+    Aynı cümlenin birden çok çekimi (t01, t02, …) varsa **en yüksek tekrar
+    numarası** kullanılır: `RecordingSession.next_take` tekrar numarasını
+    1'den artırır (`record` komutunda "t" ile yeniden kayıt), yani en son
+    çekim kabul edilen kayıttır, ilki değil. Önceki çekimler yine de
+    bildirilir — hangi kaydın ölçüme girmediği görünür olmalı.
+
+    (İremsu Pala'nın #99 incelemesinde yakaladığı kusur: önceki sürüm ilk
+    çekimi tutuyor, reddedilen kaydı ölçüyordu.)
     """
     hyp_by_no: dict[str, dict] = {}  # type: ignore[type-arg]
     eslesmeyen_ses: list[str] = []
-    yinelenen: list[str] = []
+    onceki_cekimler: list[str] = []
     for h in hipotezler:
         no = cumle_no(h["sample_id"])
         if no is None:
             eslesmeyen_ses.append(h["sample_id"])
-        elif no in hyp_by_no:
-            yinelenen.append(h["sample_id"])
-        else:
+            continue
+        mevcut = hyp_by_no.get(no)
+        if mevcut is None or tekrar_no(h["sample_id"]) > tekrar_no(mevcut["sample_id"]):
+            if mevcut is not None:
+                onceki_cekimler.append(mevcut["sample_id"])
             hyp_by_no[no] = h
+        else:
+            onceki_cekimler.append(h["sample_id"])
 
     birlesmis: list[dict] = []  # type: ignore[type-arg]
     sessiz: list[str] = []
@@ -88,7 +104,7 @@ def birlestir(
         birlesmis.append(yeni)
 
     eslesmeyen_ses.extend(h["sample_id"] for h in hyp_by_no.values())
-    return birlesmis, sorted(eslesmeyen_ses), sessiz, sorted(yinelenen)
+    return birlesmis, sorted(eslesmeyen_ses), sessiz, sorted(onceki_cekimler)
 
 
 def main() -> int:
@@ -98,7 +114,9 @@ def main() -> int:
     ap.add_argument("-o", "--out", type=Path, required=True)
     a = ap.parse_args()
 
-    birlesmis, eslesmeyen_ses, sessiz, yinelenen = birlestir(oku(a.hypotheses), oku(a.nlu_manifest))
+    birlesmis, eslesmeyen_ses, sessiz, onceki_cekimler = birlestir(
+        oku(a.hypotheses), oku(a.nlu_manifest)
+    )
     a.out.write_text(
         "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in birlesmis), encoding="utf-8"
     )
@@ -111,11 +129,12 @@ def main() -> int:
             + ("…" if len(eslesmeyen_ses) > 5 else ""),
             file=sys.stderr,
         )
-    if yinelenen:
+    if onceki_cekimler:
         print(
-            f"NOT: {len(yinelenen)} yinelenen çekim ölçüme alınmadı (cümle başına ilk kayıt): "
-            + ", ".join(yinelenen[:5])
-            + ("…" if len(yinelenen) > 5 else ""),
+            f"NOT: {len(onceki_cekimler)} önceki çekim ölçüme alınmadı "
+            "(cümle başına en son/en yüksek tekrar numarası kullanılır): "
+            + ", ".join(onceki_cekimler[:5])
+            + ("…" if len(onceki_cekimler) > 5 else ""),
             file=sys.stderr,
         )
     if sessiz:

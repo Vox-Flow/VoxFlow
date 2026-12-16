@@ -9,6 +9,7 @@
 | Veri | `spk_01` kendi kayıtlarımız, 14 WAV (13 ayrı cümle + 1 yinelenen çekim) |
 | Altın etiketler | `datasets/manifests/nlu_test_v2.jsonl` (dondurulmuş, 36 cümle) |
 | Betikler | `experiments/asr/eval_wer.py --emit-hyp` → `experiments/e2e/join_hypotheses.py` → `experiments/e2e/eval_pipeline.py` |
+| ASR `initial_prompt` | `wiring.build_asr_prompt()` ile üretilen **gerçek CLI promptu** (Türkçe örnek komutlar + izinli uygulama/site adları) |
 | Donanım | Linux 7.1.11-arch1-1, x86_64, RAM 15,4 GiB |
 | NLU sağlayıcı | `rule_based` |
 
@@ -20,16 +21,24 @@ kanıtlamak — aradaki birleştirme adımı (`join_hypotheses.py`) bu koşu iç
 ve **(2)** hata yayılımının büyüklük düzeyini görmek.
 
 **Bu bir ön ölçümdür, teslim sayısı değildir.** Teslim sayısı spk_02'nin 36 cümlesinden
-gelecektir.
+gelir — İremsu Pala'nın #99 incelemesinde paylaştığı sonuç bu raporun sonunda yer alır.
+
+**Düzeltme notu (#99 incelemesi, İremsu Pala):** bu raporun ilk sürümü iki hata
+içeriyordu, ikisi de düzeltildi:
+1. ASR, gerçek CLI'ın kullandığı `initial_prompt` **olmadan** koşulmuştu; bu, gerçek
+   kullanımı yansıtmıyordu. Aşağıdaki sayılar gerçek promptla yeniden koşulmuştur.
+2. `join_hypotheses.py` aynı cümlenin birden çok çekiminde (t01, t02) **ilkini**
+   tutuyordu; oysa `RecordingSession.next_take` tekrar numarasını artırır ve en son
+   çekim kabul edilen kayıttır. Betik düzeltildi, bu koşu en son çekimle alınmıştır.
 
 ## Sonuçlar
 
-ASR başarımı (aynı 14 kayıt):
+ASR başarımı (gerçek CLI promptuyla, 14 kayıt):
 
 | Metrik | Değer |
 |---|---|
-| WER | **0,3750** |
-| CER | **0,1979** |
+| WER | **0,3281** |
+| CER | **0,1953** |
 | Gecikme (ort.) | 1,104 sn/örnek (CPU) |
 
 Uçtan uca, **aynı 13 cümle üzerinde** referans metin ile ASR çıktısı karşılaştırması:
@@ -37,23 +46,31 @@ Uçtan uca, **aynı 13 cümle üzerinde** referans metin ile ASR çıktısı kar
 | Girdi | Niyet doğruluğu | İşlem başarı oranı |
 |---|---|---|
 | Referans metin | 0,6923 | **0,6154** |
-| ASR çıktısı (`small`) | 0,4615 | **0,2308** |
-| **Fark** | −0,2308 | **−0,3846 (göreli −%62,5)** |
+| ASR çıktısı (`small`, gerçek CLI promptu) | 0,6154 | **0,2308** |
+| **Fark** | −0,0769 | **−0,3846 (göreli −%62,5)** |
 
-Niyet kırılımı (ASR çıktısı): `create_task` 2/6, `create_note` 0/4, `list_tasks` 1/3.
+**İşlem başarı oranı kırılımı** (ASR çıktısı, altın niyete göre — bu bir niyet
+kırılımı değildir, "doğru niyet + doğru işlem" sayısıdır): `create_task` 2/6,
+`create_note` 0/4, `list_tasks` 1/3.
 
 ## Gözlemler
 
-**1. Hata yayılımı ölçülebilir ve büyüktür.** Aynı cümle kümesinde işlem başarı oranı
+**1. Alan promptu niyet doğruluğunu belirgin iyileştiriyor, işlem başarısını değil.**
+Promptsuz ölçümde niyet 0,4615 iken promptla 0,6154'e çıkıyor (+%33 göreli) — ama
+işlem başarı oranı her iki durumda da 0,2308. Yani prompt fiil kökünü daha iyi
+tanımayı sağlıyor ("Bunu anlayamadım" yanıtı azalıyor), ama slota giren özel
+ad/sayı hatasını düzeltmiyor (bkz. madde 3).
+
+**2. Hata yayılımı ölçülebilir ve büyüktür.** Aynı cümle kümesinde işlem başarı oranı
 0,6154'ten 0,2308'e düşüyor; kaybın tamamı konuşma tanıma hatasından geliyor, çünkü
 altın etiketler ve NLU aynı.
 
-**2. Kısa komutlarda WER, genel amaçlı ölçütün çok üstünde.** Aynı `small` modeli
-FLEURS Türkçe test kümesinde 0,1350 veriyor; burada 0,3750 — **iki buçuk katından
+**3. Kısa komutlarda WER, genel amaçlı ölçütün çok üstünde.** Aynı `small` modeli
+FLEURS Türkçe test kümesinde 0,1350 veriyor; burada 0,3281 — **iki buçuk katından
 fazla**. Bu, raporda [13] (Safaya ve Erzin, 2022) ile alıntılanan bulguyla aynı yönde:
 kısa bölütlerde hata oranı yükseliyor. Kendi verimizde doğrulanmış oldu.
 
-**3. Hatalar ad/özel sözcüklerde yoğunlaşıyor.** Fiil çekirdeği çoğu kez doğru
+**4. Hatalar ad/özel sözcüklerde yoğunlaşıyor.** Fiil çekirdeği çoğu kez doğru
 tanınıyor, slota giren içerik bozuluyor:
 
 | Altın | ASR çıktısı | Sonuç |
@@ -61,14 +78,14 @@ tanınıyor, slota giren içerik bozuluyor:
 | `staj başvurusu` | `Sıtaş başvurusu` | görev eklendi, **başlık yanlış** |
 | `kargo kodu 4471` | `Karbokodo 4471` | not kaydedildi, **içerik yanlış** |
 | `çarşamba kütüphane randevusu…` | `…kütüphane randoğusu…` | görev eklendi, **başlık yanlış** |
-| `görev ekle: elektrik faturasını öde` | `Görev etle!` | **anlaşılamadı** |
-| `görev listemi aç` | `Kioray Bliste Me Aç` | **yanlış niyet** (`open_app`) |
+| `görev ekle: elektrik faturasını öde` | `Elektrik fotoğrafını öde.` (t02, düzeltilmiş çekim) | **anlaşılamadı** |
+| `görev listemi aç` | `Görüyor musunuz?` | **anlaşılamadı** |
 
-Yani niyet doğruluğu (0,4615) ile işlem başarı oranı (0,2308) arasındaki açık,
+Yani niyet doğruluğu (0,6154) ile işlem başarı oranı (0,2308) arasındaki açık,
 niyeti doğru bulup **slotu yanlış dolduran** durumlardan geliyor. Raporun bu iki
 ölçütü ayrı tutma kararı (Bölüm 5) burada karşılığını buluyor.
 
-**4. İki başarısızlık ASR'den değil.** `nlu_v2_007` ("şunu not et: oda numarası 312")
+**5. İki başarısızlık ASR'den değil.** `nlu_v2_007` ("şunu not et: oda numarası 312")
 ve `nlu_v2_009` ("bir şey not alabilir misin") **referans metinle de** başarısız;
 bunlar bilinen kural boşluklarıdır ve tutulmuş küme sonucunda (0,694) zaten sayılıdır.
 Noktalama bir etken değildir: `normalize()` noktalamayı zaten temizliyor, sınandı.
@@ -83,9 +100,27 @@ Noktalama bir etken değildir: `normalize()` noktalamayı zaten temizliyor, sın
 - 36 cümlenin 23'ü kapsam dışı — özellikle `open_app`, `search_site`, `clear_history`
   ve boş/anlamsız söyleyişler **hiç ölçülmedi**.
 
+## Teslim sayısı: spk_02, 36/36 (İremsu Pala, macOS)
+
+#99 incelemesinde İremsu'nun koştuğu tam ölçüm — bu rapordaki ön ölçümü **doğrulayan
+ve büyüten** sonuç:
+
+| Girdi | Niyet doğruluğu | İşlem başarı oranı |
+|---|---|---|
+| Referans metin | 0,7222 | 0,6944 |
+| ASR çıktısı (`small`, int8, CPU) | 0,5000 | **0,3611** |
+
+WER 0,3036, CER 0,1151. Tek konuşmacı, n = 36; kayıt seviyesi hedefin altındaydı
+(#94 Bulgu 2: tepe ortancası 0,23, hedef 0,4–0,7). Hata yayılımı burada da aynı
+yönde: işlem başarısı referans metne göre göreli **−%48** düşüyor (spk_01 ön
+ölçümünde −%62,5), aradaki fark büyük olasılıkla n'in büyümesi ve kayıt kalitesi
+farkından geliyor.
+
 ## Sonuç ve sonraki adım
 
-Ölçüm zinciri çalışıyor ve hata yayılımı ölçülebiliyor. Teslim sayısı için
-**spk_02'nin 36 cümlesi** aynı üç komutla koşulmalıdır (#67). İremsu'nun kayıtlarında
-tepe seviye ortancası 0,23 (hedef 0,4–0,7, bkz. #94 Bulgu 2) — sonuç bu ön koşudan
-belirgin biçimde düşük çıkarsa ilk bakılacak yer kayıt seviyesidir.
+Ölçüm zinciri doğrulandı: spk_01 ön koşusu ve spk_02 tam koşusu aynı yönde ve aynı
+büyüklük mertebesinde sonuç veriyor. #67'nin teslim sayısı **spk_02, n=36, işlem
+başarı oranı 0,3611**'dir. Gelecek iş olarak kaydedilenler: alan promptunun
+genişletilmesi (niyet doğruluğunu artırıyor) ve özel ad/sayı slotları için
+ASR-sonrası düzeltme katmanı (fine-tune/sözlük gerektirir, bu dönemin kapsamı
+dışında).
