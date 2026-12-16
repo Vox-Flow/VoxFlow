@@ -9,3 +9,5 @@
 - `asr/configs/whisper_base_ft.yaml` — başlangıç hiperparametreleri; her çalışmada sha256'sı rapora yazılır.
 
 Karar (2026-10-20): ana fine-tune izleği **Whisper**; Qwen eğitilmez (ADR-008/009).
+- `ui/voxflow_tui_prototype.py` — terminal arayüzü görünüm prototipi (`docs/voxflow-ui-reference*.png`). Mikrofon okumaz; seviye sahte. `--mode wave|net`, `--snapshot`. Ürün koduna taşınması ekip kararı (sunum katmanı sahibi).
+- `ui/flow_tree.py` — ses akış ağacı verisi + çizici (`--mode tree`). Düğümler `Intent`/`ActionStatus`/`E_*` ile eşleşir; birim testi var.
