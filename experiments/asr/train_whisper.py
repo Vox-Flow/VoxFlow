@@ -105,9 +105,13 @@ def config_label(cfg_path: Path) -> str:
     eğitim BİTTİKTEN sonra run_record.json yazılırken çöküyordu (Kaggle
     koşusu, 2026-12-04). Model o noktada zaten kaydedilmiş oluyor, yani
     eğitim boşa gitmiyordu — ama koşu hata kodu ile bitiyordu.
+
+    Depo içi yol `as_posix()` ile yazılır: koşu kaydı hangi işletim sisteminde
+    üretilirse üretilsin aynı metni versin (Windows'ta `\\` ayracı farklı bir
+    etiket üretiyordu).
     """
     try:
-        return str(cfg_path.resolve().relative_to(ROOT))
+        return cfg_path.resolve().relative_to(ROOT).as_posix()
     except ValueError:
         return str(cfg_path)
 
