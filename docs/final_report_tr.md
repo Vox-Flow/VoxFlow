@@ -121,12 +121,30 @@ gereksinimini karşılamaktadır.
 
 Türkçe özelinde Polat vd. (2024), Whisper mimarisini beş ayrı Türkçe konuşma veri
 kümesinde değerlendirmiş ve düşük ranklı uyarlama (LoRA) ile ince ayarın başarıma
-etkisini incelemiştir. Çalışma, uyarlamanın Türkçe için kazanç sağlayabildiğini
-göstermesi bakımından bizim sonucumuzla karşılaştırma noktası oluşturur. Bizim
-koşumuzda kazanç elde edilememiştir; aradaki farkın olası nedenleri Bölüm 7'de
-tartışılmaktadır. Not: bu çalışmanın tam metnindeki sayısal değerler
-incelenmemiştir, bu nedenle sayısal bir karşılaştırma yapılmamış, yalnızca yöntem
-düzeyinde atıf verilmiştir.
+etkisini incelemiştir. Uyarlamasız Whisper base modeli FLEURS üzerinde WER 0,31,
+CER 0,09 vermiştir; bizim aynı boyuttaki modelimizin FLEURS Türkçe test bölmesindeki
+değeri WER 0,2586, CER 0,0677'dir. Değerler aynı büyüklüktedir, ancak doğrudan
+karşılaştırılamaz: çalışmada WER öncesi metin normalizasyonu ve FLEURS'ün hangi
+bölmesinin kullanıldığı belirtilmemiştir; çıkarım gerçeklemeleri de farklıdır.
+Çalışmanın uyarlama bulguları Bölüm 7.2'de bizim sonucumuzla karşılaştırılmaktadır.
+
+Türkçenin sondan eklemeli yapısı WER ile CER'in birbirinden ayrışmasını açıklayan
+bir etkendir: kök doğru tanınsa da tek bir ekteki hata bütün sözcüğü hatalı sayar.
+Polat vd. (2024), veri kümesi metinlerinde ve model çıktılarında en sık
+karşılaşılan sorunlardan birinin "ile", "ise", "de/da" gibi bağlaç ve eklerin
+bitişik ya da ayrı yazılması olduğunu bildirmiş; bir veri kümesinde (TNST)
+uyarlamanın CER'i %23,40 düşürürken WER'i yalnızca %2,16 düşürdüğünü
+gözlemiştir. Bizim taban ölçümümüzde de CER, WER'in yaklaşık dörtte biridir
+(0,0677 ve 0,2586).
+
+Hedef alanımız kısa komutlardır ve bu, genel amaçlı ölçütlerle elde edilen
+değerlerin doğrudan aktarılamayacağını gösterir. Safaya ve Erzin (2022), Türkçe
+HuBERT modelleriyle üç sözcük ve daha kısa bölütlerde WER'in göreli olarak %6–10
+arttığını bulmuş ve bunun niyet tanıma için önemine dikkat çekmiştir. Mercan vd.
+(2023), Common Voice ile ince ayar yapılan Whisper-small modelinin bu veri kümesinde
+WER 0,16'ya ulaştığını, ancak eğitimde hiç bulunmayan çağrı merkezi kayıtlarında
+yüksek hata verdiğini raporlamıştır; bu, uyarlama verisinin alanının sonuç
+üzerindeki etkisine bir başka örnektir.
 
 ### 3.2 Veri kümeleri
 
@@ -160,9 +178,11 @@ aktarımını ölçmesidir**: konuşma tanımanın ürettiği metin hatasının,
 çözümlemesini ve dolayısıyla gerçekleştirilen işlemi ne ölçüde bozduğu ayrı bir
 ölçüt olarak raporlanmaktadır.
 
-**Kaynak sınırlılığı.** Bu bölüm beş çalışmaya dayanmaktadır. Daha geniş bir
-Türkçe konuşma tanıma ve niyet çözümleme literatürü taraması yapılmamıştır; bu,
-raporun bilinen bir eksiğidir.
+**Kaynak sınırlılığı.** Bu bölüm yedi çalışmaya dayanmaktadır. Konuşma tanıma
+tarafında Türkçe Whisper uyarlaması, Türkçe ince ayar karşılaştırması ve kısa
+bölütlerde hata artışı üzerine kaynaklar okunmuştur; Türkçe konuşma tanımada
+alt-sözcük ve biçimbirim tabanlı modelleme literatürü ile niyet çözümleme
+literatürü kapsamlı taranmamıştır. Bu, raporun bilinen bir eksiğidir.
 
 ---
 
@@ -540,10 +560,18 @@ kaydında hem de sprint toplantı notlarında, uyarlama kazancının küçük ka
 ve raporun bunu alan uyarlaması çerçevesinde ele alması gerektiği yazılıdır.
 Sonuç bu nedenle sürpriz değil, öngörülmüş bir sonucun doğrulanmasıdır.
 
-Polat vd. (2024) Türkçe için uyarlamanın kazanç sağlayabildiğini göstermiştir.
-Aradaki farkın olası kaynakları: uyarlama verisinin alanı, veri miktarı (bizde
-2 saat) ve yöntem (tam ince ayar yerine düşük ranklı uyarlama). Bunlar
-denenmemiştir; gelecek çalışma olarak kaydedilmiştir.
+Polat vd. (2024) Türkçe için uyarlamanın kazanç sağlayabildiğini göstermiştir,
+ancak sonuçları bu kazancın koşula bağlı olduğunu da göstermektedir. Whisper
+large-v2, FLEURS ve Mozilla CV'nin %80'iyle yaklaşık 90 saat eğitildiğinde FLEURS
+WER'i 0,083'ten 0,047'ye düşmüştür. Aynı çalışmada yalnızca Mozilla CV ile uyarlanan
+medium modelin FLEURS WER'i neredeyse değişmemiş (0,118 → 0,117), uyarlama
+verisinde bulunmayan bir veri kümesinde ise kötüleşmiştir (TASRT, 0,091 → 0,106;
+%16,48; tabloda 0,091 değeri "0,91" olarak basılmıştır, yüzde fark 0,091 ile
+tutarlıdır). Yani uyarlama verisinin dağılımı dışındaki kümelerde kayıp, o çalışmada da
+gözlenmiştir; bizim sonucumuz bu örüntüyle tutarlıdır. Aradaki farkın diğer olası
+kaynakları: veri miktarı (bizde 2 saat), model boyutu (base), eğitim süresi ve
+yöntem (tam ince ayar yerine düşük ranklı uyarlama). Bunlar denenmemiştir; gelecek
+çalışma olarak kaydedilmiştir.
 
 ### 7.3 Ölçüm kurgusu sonucu nasıl değiştirir
 
@@ -654,6 +682,10 @@ Conneau, A., Ma, M., Khanuja, S., Zhang, Y., Axelrod, V., Dalmia, S., Riesa, J.,
 Rivera, C., & Bapna, A. (2022). *FLEURS: Few-shot Learning Evaluation of
 Universal Representations of Speech.* arXiv:2205.12446.
 
+Mercan, Ö. B., Çepni, S., Taşar, D. E., & Ozan, Ş. (2023). *Performance
+Comparison of Pre-trained Models for Speech-to-Text in Turkish: Whisper-Small and
+Wav2Vec2-XLS-R-300M.* arXiv:2307.04765.
+
 Polat, H., Turan, A. K., Koçak, C., & Ulaş, H. B. (2024). *Implementation of a
 Whisper Architecture-Based Turkish Automatic Speech Recognition (ASR) System and
 Evaluation of the Effect of Fine-Tuning with a Low-Rank Adaptation (LoRA) Adapter
@@ -664,3 +696,6 @@ Qwen Takımı (2024). *Qwen2.5 Technical Report.* arXiv:2412.15115.
 Radford, A., Kim, J. W., Xu, T., Brockman, G., McLeavey, C., & Sutskever, I.
 (2022). *Robust Speech Recognition via Large-Scale Weak Supervision.*
 arXiv:2212.04356.
+
+Safaya, A., & Erzin, E. (2022). *Experiments on Turkish ASR with Self-Supervised
+Speech Representation Learning.* arXiv:2210.07323.
