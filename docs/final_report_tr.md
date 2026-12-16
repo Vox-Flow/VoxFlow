@@ -432,6 +432,11 @@ dondurulmuş test kümesinde, aynı betikle** yapılmıştır.
 | Taban (`base`) | 0,2586 | 0,0677 |
 | **Uyarlanmış (CT2 int8)** | **0,3035** | **0,0894** |
 
+Tablodaki uyarlanmış model değerleri (WER 0,3035, CER 0,0894), aşağıda anlatılan
+etiket hatası **düzeltilmeden önceki** koşuya aittir. Düzeltilmiş koşunun
+dondurulmuş test kümesindeki ölçümü bu rapora işlenmemiştir; o koşu için yalnızca
+doğrulama kümesi değerleri verilmektedir.
+
 **Uyarlama başarımı iyileştirmemiş, kötüleştirmiştir** (+0,0449 mutlak, yaklaşık
 %17 göreli). Sonuç olduğu gibi raporlanmaktadır.
 
